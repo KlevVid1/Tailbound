@@ -32,6 +32,8 @@ public final class TailboundConfig {
 	public boolean racialDamageBypassesArmor = true;
 	/** Seconds between bites. */
 	public int biteCooldownSeconds = 10;
+	/** Dragon wing fall speed cap in blocks per tick while slow falling (vanilla slow falling is ~0.49). */
+	public double dragonFallSpeed = 0.7;
 
 	public static TailboundConfig load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve("tailbound.json");

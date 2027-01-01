@@ -12,8 +12,11 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.phys.Vec3;
 
 public final class TailboundClient implements ClientModInitializer {
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Tailbound.id("main"));
@@ -35,6 +38,7 @@ public final class TailboundClient implements ClientModInitializer {
 				return;
 			}
 			ticksInWorld++;
+			applyWingFallSpeed(client.player);
 			while (menuKey.consumeClick()) {
 				client.setScreenAndShow(new FurScreen(Tailbound.dataOf(client.player)));
 			}
@@ -56,5 +60,30 @@ public final class TailboundClient implements ClientModInitializer {
 				helper.register(new DragonPartsLayer(avatar));
 			}
 		});
+	}
+
+	/**
+	 * Wings: keep the vanilla Slow Falling effect (no fall damage, reduced gravity)
+	 * but let the dragon descend a little faster than vanilla slow falling.
+	 */
+	private static void applyWingFallSpeed(LocalPlayer player) {
+		var cfg = Tailbound.config();
+		if (!cfg.perksEnabled || !Species.DRAGON.id().equals(Tailbound.dataOf(player).species())) {
+			return;
+		}
+		if (player.onGround() || player.onClimbable() || player.isInWater() || player.isFallFlying()
+				|| player.isPassenger() || player.isSpectator() || player.getAbilities().flying) {
+			return;
+		}
+		if (!player.hasEffect(MobEffects.SLOW_FALLING)) {
+			return;
+		}
+		Vec3 mv = player.getDeltaMovement();
+		if (mv.y < 0.0) {
+			double cap = -Math.max(0.5, Math.min(3.0, cfg.dragonFallSpeed));
+			if (mv.y > cap) {
+				player.setDeltaMovement(mv.x, Math.max(cap, mv.y - 0.04), mv.z);
+			}
+		}
 	}
 }
