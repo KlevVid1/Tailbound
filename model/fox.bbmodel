@@ -871,12 +871,12 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -0.8,
+        -1.6,
         27.0,
         -6.7
       ],
       "to": [
-        0.8,
+        1.6,
         28.3,
         -5.7
       ],
@@ -947,6 +947,90 @@
       "uuid": "3515d7c7-7b83-5118-a7f8-8ad4c347db43"
     },
     {
+      "name": "fur_muzzle_roof",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.0,
+        27.0,
+        -5.8
+      ],
+      "to": [
+        2.0,
+        27.5,
+        -4.0
+      ],
+      "autouv": 0,
+      "color": 1,
+      "origin": [
+        0,
+        24,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "1e017617-d0c9-5672-ab6f-cd8e165f96de"
+    },
+    {
       "name": "cream_muzzle_base",
       "box_uv": true,
       "render_order": "default",
@@ -955,12 +1039,12 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -2.2,
+        -2.0,
         25.3,
         -5.8
       ],
       "to": [
-        2.2,
+        2.0,
         27.0,
         -4.0
       ],
@@ -1039,7 +1123,7 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        2.0,
+        1.8,
         25.5,
         -5.2
       ],
@@ -1128,7 +1212,7 @@
         -5.2
       ],
       "to": [
-        -2.0,
+        -1.8,
         26.8,
         -3.9
       ],
@@ -2025,6 +2109,7 @@
         "146fdabe-9f9b-5729-9337-7cb8dfa6a928",
         "86f4db4d-ebd1-5bf7-aebb-01fde3c6e147",
         "3515d7c7-7b83-5118-a7f8-8ad4c347db43",
+        "1e017617-d0c9-5672-ab6f-cd8e165f96de",
         "475c49cc-3a57-59ea-892b-a8badd6848ab",
         "cbe66110-ee95-5e59-b566-218f5b74ba49",
         "e7b13daa-10d7-5f8f-8235-398924af57a5",
@@ -2200,6 +2285,7 @@
         "146fdabe-9f9b-5729-9337-7cb8dfa6a928",
         "86f4db4d-ebd1-5bf7-aebb-01fde3c6e147",
         "3515d7c7-7b83-5118-a7f8-8ad4c347db43",
+        "1e017617-d0c9-5672-ab6f-cd8e165f96de",
         "475c49cc-3a57-59ea-892b-a8badd6848ab",
         "cbe66110-ee95-5e59-b566-218f5b74ba49",
         "e7b13daa-10d7-5f8f-8235-398924af57a5",
