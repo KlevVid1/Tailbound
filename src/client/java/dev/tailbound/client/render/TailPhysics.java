@@ -16,9 +16,9 @@ import java.util.Map;
  */
 public final class TailPhysics {
 	public static final int SEGMENTS = 4;
-	private static final double[] OMEGA = {24.0, 18.0, 13.0, 9.0}; // natural frequency per joint (rad/s)
-	private static final double ZETA = 0.30;                        // damping ratio (slightly bouncy)
-	private static final double[] GAIN = {1.0, 0.72, 0.72, 0.72};   // child joint follows parent target
+	private static final double[] OMEGA = {32.0, 25.0, 19.0, 14.0}; // natural frequency per joint (rad/s)
+	private static final double ZETA = 0.17;                        // damping ratio (springy, noticeable overshoot)
+	private static final double[] GAIN = {1.0, 0.78, 0.78, 0.78};   // child joint follows parent target
 	private static final double MAX_ANGLE = 0.75;                   // rad per joint
 	private static final Map<Integer, State> STATES = new HashMap<>();
 
