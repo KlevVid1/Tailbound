@@ -787,14 +787,14 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -1.1,
+        -1.4,
         27.5,
         -5.8
       ],
       "to": [
-        1.1,
+        1.4,
         28.9,
-        -4.7
+        -3.8
       ],
       "autouv": 0,
       "color": 1,
