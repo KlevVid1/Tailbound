@@ -133,9 +133,9 @@ public class DragonAccessoryModel extends EntityModel<AvatarRenderState> {
 				.getDataOrDefault(ClientRenderData.KEY, ClientRenderData.FurExtras.EMPTY);
 		PlayerFurData data = extras.data();
 		float age = state.ageInTicks;
-		boolean airborne = extras.airborne() || state.isFallFlying;
-		float fold = airborne ? 6.0F + Mth.sin(age * 0.35F) * 6.0F : 64.0F;
-		float sweep = airborne ? 6.0F : 24.0F;
+		float[] wing = WingAnimator.angles(state.id, state, extras);
+		float fold = wing[0];
+		float sweep = wing[1];
 		double[][] tail = TailPhysics.angles(state.id, state, extras);
 
 		for (Map.Entry<String, ModelPart> e : groups.entrySet()) {
