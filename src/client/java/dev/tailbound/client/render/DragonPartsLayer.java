@@ -42,7 +42,14 @@ public class DragonPartsLayer extends RenderLayer<AvatarRenderState, PlayerModel
 			int rgb = switch (e.getKey()) {
 				case "scale" -> data.primary();
 				case "horn" -> data.secondary();
-				case "dark" -> 0x140D14;
+				case "dark" -> {
+					// very dark, slightly tinted recess derived from the scale color - near black, not pure black
+					int p = data.primary();
+					int r = Math.min(255, (int) (((p >> 16) & 0xFF) * 0.26F) + 12);
+					int g = Math.min(255, (int) (((p >> 8) & 0xFF) * 0.22F) + 10);
+					int b = Math.min(255, (int) ((p & 0xFF) * 0.26F) + 12);
+					yield (r << 16) | (g << 8) | b;
+				}
 				default -> data.accent();
 			};
 			collector.submitModel(e.getValue(), state, pose,

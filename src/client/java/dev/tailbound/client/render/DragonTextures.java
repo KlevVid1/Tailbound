@@ -56,7 +56,7 @@ public final class DragonTextures {
 				int highlight = ((x % 8 == 4) && (y % 8 == 4)) ? 5 : 0;
 				yield 228 + vein + highlight;
 			}
-			case "dark" -> 180 + (((x + y) % 3 == 0) ? 10 : 0);
+			case "dark" -> 196 + (((x + y) % 5 == 0) ? 8 : 0) - ((y % 16 == 0) ? 10 : 0);
 			default -> {
 				// clean 4x4 scale grid with a soft highlight and shaded bottom/right edges
 				int cell = (((x / 4) + (y / 4)) & 1) == 0 ? 232 : 222;
