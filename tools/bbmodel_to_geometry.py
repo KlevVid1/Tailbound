@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Convert a Blockbench .bbmodel (bedrock format) into Tailbound geometry JSON.
+"""Convert Blockbench .bbmodel files (bedrock format) into Tailbound geometry JSON.
+
+Usage: python3 tools/bbmodel_to_geometry.py [species ...]
+With no arguments every configured species (dragon, fox) is converted.
 
 Blockbench space: +Y up, model faces -Z, absolute coordinates, feet at y=0.
 Tailbound/vanilla ModelPart space: +Y down, model faces -Z, cube coords are
@@ -10,46 +13,87 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "model" / "dragon.bbmodel"
-DST = ROOT / "src" / "client" / "resources" / "assets" / "tailbound" / "geometry" / "dragon.json"
+MODEL_DIR = ROOT / "model"
+OUT_DIR = ROOT / "src" / "client" / "resources" / "assets" / "tailbound" / "geometry"
 
-# player-model bindings: id -> (parent bone, pivot of parent bone in Blockbench world space)
-BONES = {
-    "head": (0, 24, 0),
-    "body": (0, 24, 0),
-    "tail_1": (0, 14, 2),
-    "tail_2": (0, 10.5, 7),
-    "tail_3": (0, 7, 12),
-    "tail_4": (0, 4, 17),
+
+def species_config(src_name, bones, attach, materials):
+    return {
+        "src": MODEL_DIR / f"{src_name}.bbmodel",
+        "dst": OUT_DIR / f"{src_name}.json",
+        "bones": bones,
+        "attach": attach,
+        "materials": materials,
+    }
+
+
+# player-model bindings: group id -> pivot in Blockbench world space
+SPECIES = {
+    "dragon": species_config(
+        "dragon",
+        bones={
+            "head": (0, 24, 0),
+            "body": (0, 24, 0),
+            "tail_1": (0, 14, 2),
+            "tail_2": (0, 10.5, 7),
+            "tail_3": (0, 7, 12),
+            "tail_4": (0, 4, 17),
+        },
+        attach={
+            "horns": "head",
+            "snout": "head",
+            "tail_1": "body",
+            "tail_2": "tail_1",
+            "tail_3": "tail_2",
+            "tail_4": "tail_3",
+            "wing_left": "body",
+            "wing_right": "body",
+        },
+        materials={
+            "scale": "scale",
+            "horn": "horn",
+            "membrane": "membrane",
+            "dark": "dark",
+        },
+    ),
+    "fox": species_config(
+        "fox",
+        bones={
+            "head": (0, 24, 0),
+            "body": (0, 24, 0),
+            "tail_1": (0, 14.6, 2.0),
+            "tail_2": (0, 12.6, 6.8),
+            "tail_3": (0, 11.0, 11.8),
+            "tail_4": (0, 9.6, 16.2),
+        },
+        attach={
+            "ears": "head",
+            "snout": "head",
+            "tail_1": "body",
+            "tail_2": "tail_1",
+            "tail_3": "tail_2",
+            "tail_4": "tail_3",
+        },
+        materials={
+            "fur": "fur",
+            "cream": "cream",
+            "tip": "tip",
+            "dark": "dark",
+        },
+    ),
 }
-ATTACH = {
-    "horns": "head",
-    "snout": "head",
-    "tail_1": "body",
-    "tail_2": "tail_1",
-    "tail_3": "tail_2",
-    "tail_4": "tail_3",
-    "wing_left": "body",
-    "wing_right": "body",
-}
 
 
-def material(name: str) -> str:
-    if name.startswith("horn_"):
-        return "horn"
-    if name.startswith("membrane_"):
-        return "membrane"
-    if name.startswith("scale_"):
-        return "scale"
-    if name.startswith("dark_"):
-        return "dark"
-    raise ValueError(f"unknown material for cube {name}")
+def material(name: str, prefixes: dict) -> str:
+    for prefix, mat in prefixes.items():
+        if name.startswith(prefix + "_"):
+            return mat
+    raise ValueError(f"unknown material for cube {name!r}")
 
 
-def main():
-    data = json.loads(SRC.read_text())
+def convert(species: str, cfg: dict) -> None:
+    data = json.loads(cfg["src"].read_text())
     groups = {g["uuid"]: g for g in data["groups"]}
-    elements = {e["uuid"]: e for e in data["elements"]}
 
     # hierarchy lives in the outliner, not in group.children
     membership = {}
@@ -62,8 +106,8 @@ def main():
     out = {"groups": []}
     for g in data["groups"]:
         name = g["name"]
-        parent = ATTACH[name]
-        pv = BONES[parent]
+        parent = cfg["attach"][name]
+        pv = cfg["bones"][parent]
         origin = g["origin"]
         pivot = [origin[0] - pv[0], -(origin[1] - pv[1]), origin[2] - pv[2]]
 
@@ -76,7 +120,7 @@ def main():
             ox, oy, oz = origin
             cubes.append({
                 "name": e["name"],
-                "material": material(e["name"]),
+                "material": material(e["name"], cfg["materials"]),
                 # vanilla y-down relative to the group pivot
                 "from": [fx - ox, oy - ty, fz - oz],
                 "to": [tx - ox, oy - fy, tz - oz],
@@ -89,9 +133,20 @@ def main():
             "cubes": cubes,
         })
 
-    DST.parent.mkdir(parents=True, exist_ok=True)
-    DST.write_text(json.dumps(out, indent=2) + "\n")
-    print(f"wrote {DST} ({sum(len(g['cubes']) for g in out['groups'])} cubes in {len(out['groups'])} groups)")
+    dst = cfg["dst"]
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(json.dumps(out, indent=2) + "\n")
+    print(f"wrote {dst.relative_to(ROOT)} ({sum(len(g['cubes']) for g in out['groups'])} cubes in {len(out['groups'])} groups)")
+
+
+def main() -> int:
+    wanted = sys.argv[1:] or list(SPECIES)
+    for species in wanted:
+        if species not in SPECIES:
+            print(f"unknown species {species!r}; available: {', '.join(SPECIES)}", file=sys.stderr)
+            return 2
+        convert(species, SPECIES[species])
+    return 0
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@ package dev.tailbound.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.tailbound.Species;
 import dev.tailbound.Tailbound;
-import dev.tailbound.client.render.DragonPartsLayer;
+import dev.tailbound.client.render.SpeciesPartsLayer;
 import dev.tailbound.client.screen.FurScreen;
 import dev.tailbound.net.BitePayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -57,7 +57,7 @@ public final class TailboundClient implements ClientModInitializer {
 
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
 			if (entityType == EntityTypes.PLAYER && renderer instanceof AvatarRenderer avatar) {
-				helper.register(new DragonPartsLayer(avatar));
+				helper.register(new SpeciesPartsLayer(avatar));
 			}
 		});
 	}

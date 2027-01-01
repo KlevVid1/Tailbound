@@ -18,46 +18,53 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * One dragon accessory model for a single material (scale / horn / membrane).
- * Rendered through the same render-state pipeline as vanilla layers
- * (CapeLayer / Deadmau5EarsLayer): SubmitNodeCollector#submitModel calls
- * setupAnim, which copies the head/body pose from the parent PlayerModel and
- * animates wings and the 4-joint physics-driven tail chain.
+ * One species accessory model for a single material (e.g. scale / horn / membrane
+ * for the dragon, fur / cream / tip for the fox). Rendered through the same
+ * render-state pipeline as vanilla layers (CapeLayer / Deadmau5EarsLayer):
+ * SubmitNodeCollector#submitModel calls setupAnim, which copies the head/body
+ * pose from the parent PlayerModel and animates wings, ears and the 4-joint
+ * physics-driven tail chain.
  */
-public class DragonAccessoryModel extends EntityModel<AvatarRenderState> {
+public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 	private final PlayerModel parent;
+	private final String speciesId;
 	private final ModelPart head;
 	private final ModelPart body;
 	private final Map<String, ModelPart> groups = new LinkedHashMap<>();
 	private final Map<String, float[]> pivots = new LinkedHashMap<>();
+	private final boolean hasWings;
+	private final boolean hasEars;
 
-	public DragonAccessoryModel(PlayerModel parent, String material) {
-		this(parent, build(material));
+	public SpeciesAccessoryModel(PlayerModel parent, String speciesId, String material) {
+		this(parent, speciesId, build(speciesId, material));
 	}
 
-	private DragonAccessoryModel(PlayerModel parent, Built built) {
+	private SpeciesAccessoryModel(PlayerModel parent, String speciesId, Built built) {
 		super(built.root, RenderTypes::entityCutout);
 		this.parent = parent;
+		this.speciesId = speciesId;
 		this.head = built.head;
 		this.body = built.body;
 		this.groups.putAll(built.groups);
 		this.pivots.putAll(built.pivots);
+		this.hasWings = built.groups.keySet().stream().anyMatch(id -> id.startsWith("wing_"));
+		this.hasEars = built.groups.containsKey("ears");
 	}
 
 	private record Built(ModelPart root, ModelPart head, ModelPart body,
 	                    Map<String, ModelPart> groups, Map<String, float[]> pivots) {
 	}
 
-	private static Built build(String material) {
+	private static Built build(String speciesId, String material) {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
 		PartDefinition headDef = root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
 		PartDefinition bodyDef = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO);
 		Map<String, PartDefinition> defs = new LinkedHashMap<>();
 
-		for (DragonPartsModel.Group g : DragonPartsModel.groups().values()) {
+		for (SpeciesPartsModel.Group g : SpeciesPartsModel.groups(speciesId).values()) {
 			CubeListBuilder builder = CubeListBuilder.create().texOffs(0, 0);
-			for (DragonPartsModel.Cube c : g.cubes) {
+			for (SpeciesPartsModel.Cube c : g.cubes) {
 				if (!material.equals(c.material())) {
 					continue;
 				}
@@ -88,7 +95,7 @@ public class DragonAccessoryModel extends EntityModel<AvatarRenderState> {
 		ModelPart body = rootPart.getChild("body");
 		Map<String, ModelPart> groups = new LinkedHashMap<>();
 		Map<String, float[]> pivots = new LinkedHashMap<>();
-		for (DragonPartsModel.Group g : DragonPartsModel.groups().values()) {
+		for (SpeciesPartsModel.Group g : SpeciesPartsModel.groups(speciesId).values()) {
 			ModelPart parent;
 			if ("head".equals(g.attach)) {
 				parent = head;
@@ -113,8 +120,10 @@ public class DragonAccessoryModel extends EntityModel<AvatarRenderState> {
 		}
 		return switch (groupId) {
 			case "horns" -> Species.Part.HORNS;
+			case "ears" -> Species.Part.EARS;
 			case "snout" -> Species.Part.SNOUT;
-			default -> Species.Part.WINGS;
+			case "wing_left", "wing_right" -> Species.Part.WINGS;
+			default -> null;
 		};
 	}
 
@@ -132,17 +141,22 @@ public class DragonAccessoryModel extends EntityModel<AvatarRenderState> {
 		ClientRenderData.FurExtras extras = ((FabricRenderState) state)
 				.getDataOrDefault(ClientRenderData.KEY, ClientRenderData.FurExtras.EMPTY);
 		PlayerFurData data = extras.data();
+		Species species = Species.byId(data.species());
 		float age = state.ageInTicks;
-		float[] wing = WingAnimator.angles(state.id, state, extras);
-		float fold = wing[0];
-		float sweep = wing[1];
-		double[][] tail = TailPhysics.angles(state.id, state, extras);
+		float fold = 0.0F;
+		float sweep = 0.0F;
+		if (hasWings) {
+			float[] wing = WingAnimator.angles(state.id, state, extras);
+			fold = wing[0];
+			sweep = wing[1];
+		}
+		double[][] tail = TailPhysics.angles(state.id, speciesId, state, extras);
 
 		for (Map.Entry<String, ModelPart> e : groups.entrySet()) {
 			String id = e.getKey();
 			ModelPart part = e.getValue();
 			Species.Part sp = partOf(id);
-			boolean visible = Species.DRAGON.id().equals(data.species()) && data.hasPart(sp);
+			boolean visible = sp != null && speciesId.equals(data.species()) && species.hasPart(sp) && data.hasPart(sp);
 			part.visible = visible;
 			if (!visible) {
 				continue;
@@ -179,6 +193,9 @@ public class DragonAccessoryModel extends EntityModel<AvatarRenderState> {
 			} else if ("wing_right".equals(id)) {
 				part.zRot = -fold * Mth.DEG_TO_RAD;
 				part.yRot = sweep * Mth.DEG_TO_RAD;
+			} else if (hasEars && "ears".equals(id)) {
+				// subtle idle twitch + ears pinned back slightly while sneaking
+				part.zRot = (float) Math.sin(age * 0.16) * 0.035F + (state.isCrouching ? 0.06F : 0.0F);
 			}
 		}
 	}

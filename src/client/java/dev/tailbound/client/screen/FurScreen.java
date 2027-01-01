@@ -87,7 +87,7 @@ public class FurScreen extends Screen {
 	private Layout layout() {
 		int w = this.width;
 		int h = this.height;
-		boolean compact = h < 330;
+		boolean compact = h < 360;
 		int paintH = compact ? 76 : Math.min(104, Math.max(96, h / 5));
 		int mainBottom = h - paintH - MARGIN * 2;
 		int mainH = mainBottom - MAIN_TOP;
@@ -107,11 +107,17 @@ public class FurScreen extends Screen {
 	}
 
 	private static int cardStep(Layout l) {
-		return l.compact ? 36 : 44;
+		// Reserve room for every species card plus the footer (confirm button, hint, coming-soon list).
+		int topOffset = l.compact ? 18 : 22;
+		int reserved = l.compact ? 40 : 89;
+		int avail = l.mainH - topOffset - reserved;
+		int max = l.compact ? 36 : 44;
+		return Math.max(18, Math.min(max, avail / Species.selectable().length));
 	}
 
 	private static int cardHeight(Layout l) {
-		return l.compact ? 32 : 40;
+		int max = l.compact ? 32 : 40;
+		return Math.max(14, Math.min(max, cardStep(l) - 4));
 	}
 
 	private static int[] speciesCard(Layout l, int index) {
@@ -119,7 +125,8 @@ public class FurScreen extends Screen {
 	}
 
 	private static int[] confirmButton(Layout l) {
-		return new int[]{l.leftX + 6, cardTop(l) + 2 * cardStep(l) + 4, l.leftW - 12, l.compact ? 18 : 20};
+		return new int[]{l.leftX + 6, cardTop(l) + Species.selectable().length * cardStep(l) + 4,
+				l.leftW - 12, l.compact ? 18 : 20};
 	}
 
 	private static int[] partChip(Layout l, int index, int count) {
@@ -185,8 +192,8 @@ public class FurScreen extends Screen {
 		if (selectedPart != null && sp.hasPart(selectedPart) && draft.hasPart(selectedPart)) {
 			return selectedPart;
 		}
-		for (Species.Part p : Species.Part.values()) {
-			if (sp.hasPart(p) && draft.hasPart(p)) {
+		for (Species.Part p : sp.parts()) {
+			if (draft.hasPart(p)) {
 				selectedPart = p;
 				return p;
 			}
@@ -207,10 +214,18 @@ public class FurScreen extends Screen {
 	}
 
 	/** Anchor of the selected part in vanilla model pixels (root at neck, +y down, +z back). */
-	private static float[] anchorModel(Species.Part part, PlayerFurData data) {
+	private static float[] anchorModel(Species species, Species.Part part, PlayerFurData data) {
 		float ox = data.offsets().x(part);
 		float oy = data.offsets().y(part);
 		float oz = data.offsets().z(part);
+		if (species == Species.FOX) {
+			return switch (part) {
+				case EARS -> new float[]{ox, -12.5F + oy, 0.5F + oz};
+				case SNOUT -> new float[]{ox, -3.6F + oy, -5.4F + oz};
+				case TAIL -> new float[]{ox, 15.0F + oy, 11.0F + oz};
+				default -> new float[]{ox, 2.0F + oy, 3.0F + oz};
+			};
+		}
 		return switch (part) {
 			case HORNS -> new float[]{ox, -12.0F + oy, 1.5F + oz};
 			case SNOUT -> new float[]{ox, -3.7F + oy, -5.2F + oz};
@@ -245,7 +260,7 @@ public class FurScreen extends Screen {
 		if (part == null || !chosen() || !actualSpecies().furry()) {
 			return List.of();
 		}
-		float[] a = anchorModel(part, draft);
+		float[] a = anchorModel(actualSpecies(), part, draft);
 		float[] p0 = projectModelPoint(l, a[0], a[1], a[2]);
 		float scale = previewBaseScale(l) * previewZoom;
 		float len = tool == TOOL_MOVE ? 34.0F : 30.0F;
@@ -390,7 +405,7 @@ public class FurScreen extends Screen {
 		// 1) species cards (selection mode only)
 		if (!chosen()) {
 			if (button == 1) {
-				Species[] order = {Species.DRAGON, Species.HUMAN};
+				Species[] order = Species.selectable();
 				for (int i = 0; i < order.length; i++) {
 					if (in(mx, my, speciesCard(l, i))) {
 						pendingSpecies = order[i];
@@ -406,19 +421,20 @@ public class FurScreen extends Screen {
 		}
 
 		// 2) part chips: left toggles, right resets the part offset
-		Species.Part[] parts = Species.Part.values();
-		for (int i = 0; i < parts.length; i++) {
-			if (actual.hasPart(parts[i]) && in(mx, my, partChip(l, i, parts.length))) {
+		List<Species.Part> parts = actual.parts();
+		for (int i = 0; i < parts.size(); i++) {
+			Species.Part part = parts.get(i);
+			if (in(mx, my, partChip(l, i, parts.size()))) {
 				if (button == 1) {
-					selectedPart = parts[i];
-					draft = draft.withPart(parts[i], !draft.hasPart(parts[i]));
+					selectedPart = part;
+					draft = draft.withPart(part, !draft.hasPart(part));
 					send();
 					return true;
 				}
 				if (button == 2) {
-					selectedPart = parts[i];
-					draft = draft.withOffsets(draft.offsets().reset(parts[i]))
-							.withScales(draft.scales().reset(parts[i]));
+					selectedPart = part;
+					draft = draft.withOffsets(draft.offsets().reset(part))
+							.withScales(draft.scales().reset(part));
 					send();
 					return true;
 				}
@@ -583,7 +599,7 @@ public class FurScreen extends Screen {
 
 		boolean chosen = chosen();
 		Species actual = actualSpecies();
-		Species[] order = {Species.DRAGON, Species.HUMAN};
+		Species[] order = Species.selectable();
 		for (int i = 0; i < order.length; i++) {
 			Species species = order[i];
 			int[] r = speciesCard(l, i);
@@ -600,7 +616,7 @@ public class FurScreen extends Screen {
 			if (selected) {
 				outline(g, rx, ry, rx + rw, ry + rh, ACCENT);
 			}
-			int bar = species == Species.DRAGON
+			int bar = species.furry()
 					? ((selected && chosen ? draft.primary() : species.defaultPrimary()) | 0xFF000000)
 					: 0xFFB8B8B8;
 			if (lockedOther) {
@@ -611,12 +627,16 @@ public class FurScreen extends Screen {
 			int nameColor = !chosen ? (selected ? TEXT : 0xFFCFC6DC) : (selected ? TEXT : 0xFF6F6683);
 			int textX = rx + (l.compact ? 12 : 14);
 			int textW = rw - (l.compact ? 16 : 18);
-			textClipped(g, Component.translatable("tailbound.species." + species.id()), textX, ry + (l.compact ? 5 : 7), textW, nameColor);
-			textClipped(g, Component.translatable("tailbound.tagline." + species.id()), textX, ry + (l.compact ? 17 : 21), textW,
-					lockedOther ? 0xFF5A526B : MUTED);
+			boolean showTagline = rh >= (l.compact ? 26 : 30);
+			int nameY = showTagline ? ry + (l.compact ? 5 : 7) : ry + (rh - 8) / 2;
+			textClipped(g, Component.translatable("tailbound.species." + species.id()), textX, nameY, textW, nameColor);
+			if (showTagline) {
+				textClipped(g, Component.translatable("tailbound.tagline." + species.id()), textX, ry + (l.compact ? 17 : 21), textW,
+						lockedOther ? 0xFF5A526B : MUTED);
+			}
 		}
 
-		int ry = cardTop(l) + 2 * cardStep(l);
+		int ry = cardTop(l) + order.length * cardStep(l);
 		int maxHint = l.compact ? 1 : 2;
 		if (chosen) {
 			textClipped(g, Component.translatable("tailbound.ui.locked", Component.translatable("tailbound.species." + actual.id())),
@@ -700,18 +720,25 @@ public class FurScreen extends Screen {
 
 		Species species = actualSpecies();
 		boolean chosen = chosen();
-		Species.Part[] parts = Species.Part.values();
-		for (int i = 0; i < parts.length; i++) {
-			Species.Part part = parts[i];
-			int[] r = partChip(l, i, parts.length);
-			boolean allowed = chosen && species.hasPart(part);
-			boolean on = allowed && draft.hasPart(part);
-			boolean hover = allowed && in(mx, my, r);
-			int fill = !allowed ? 0xFF17121F : (on ? (hover ? 0xFF2F8A57 : 0xFF256B45) : (hover ? 0xFF2A2138 : 0xFF1F172B));
+		List<Species.Part> parts = chosen ? species.parts() : List.of();
+		if (parts.isEmpty()) {
+			if (chosen) {
+				int chipH = l.compact ? 16 : 18;
+				g.centeredText(this.font, Component.translatable("tailbound.screen.no_parts"),
+						l.centerX + l.centerW / 2, l.mainTop + l.mainH - 2 - chipH / 2 - 4, 0xFF5E556E);
+			}
+			return;
+		}
+		for (int i = 0; i < parts.size(); i++) {
+			Species.Part part = parts.get(i);
+			int[] r = partChip(l, i, parts.size());
+			boolean on = draft.hasPart(part);
+			boolean hover = in(mx, my, r);
+			int fill = on ? (hover ? 0xFF2F8A57 : 0xFF256B45) : (hover ? 0xFF2A2138 : 0xFF1F172B);
 			g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], fill);
 			outline(g, r[0], r[1], r[0] + r[2], r[1] + r[3], on ? (selectedPart == part ? ACCENT : GOOD) : BORDER);
 			g.centeredText(this.font, Component.translatable("tailbound.part." + part.id()),
-					r[0] + r[2] / 2, r[1] + (r[3] - 8) / 2, !allowed ? 0xFF5E556E : (on ? TEXT : MUTED));
+					r[0] + r[2] / 2, r[1] + (r[3] - 8) / 2, on ? TEXT : MUTED);
 		}
 	}
 
@@ -865,6 +892,7 @@ public class FurScreen extends Screen {
 	private static int perkCount(Species species, boolean good) {
 		return switch (species) {
 			case DRAGON -> good ? 3 : 3;
+			case FOX -> good ? 3 : 2;
 			case HUMAN -> good ? 2 : 2;
 			default -> 0;
 		};
@@ -905,7 +933,8 @@ public class FurScreen extends Screen {
 			int sw = r[1] + (r[3] - 11) / 2;
 			g.fill(r[0] + 5, sw, r[0] + 16, sw + 11, current | 0xFF000000);
 			outline(g, r[0] + 5, sw, r[0] + 16, sw + 11, 0xFF000000);
-			textClipped(g, Component.translatable("tailbound.color." + slot.id()), r[0] + 21, r[1] + (r[3] - 8) / 2, r[2] - 26, active ? TEXT : MUTED);
+			textClipped(g, Component.translatable("tailbound.color." + species.id() + "." + slot.id()),
+					r[0] + 21, r[1] + (r[3] - 8) / 2, r[2] - 26, active ? TEXT : MUTED);
 		}
 
 		int cols = paletteCols(l);

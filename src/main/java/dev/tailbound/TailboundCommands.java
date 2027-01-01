@@ -101,10 +101,12 @@ public final class TailboundCommands {
 												ctx.getSource().sendFailure(Component.translatable("command.tailbound.bad_hex"));
 												return 0;
 											}
-											Tailbound.setData(player, Tailbound.dataOf(player).withColor(slot, rgb));
+											PlayerFurData oldData = Tailbound.dataOf(player);
+											Species oldSpecies = Species.byId(oldData.species());
+											Tailbound.setData(player, oldData.withColor(slot, rgb));
 											String color = String.format("#%06X", rgb);
 											ctx.getSource().sendSuccess(() -> Component.translatable("command.tailbound.color",
-													Component.translatable("tailbound.color." + slot.id()), color), false);
+													Component.translatable("tailbound.color." + oldSpecies.id() + "." + slot.id()), color), false);
 											return 1;
 										}))))
 				.then(Commands.literal("info")

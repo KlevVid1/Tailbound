@@ -1,16 +1,21 @@
 package dev.tailbound;
 
-/** Species registry. Dragon is the first playable species; human is the default. */
+import java.util.List;
+
+/** Species registry. Dragon and fox are playable furry species; human is the default. */
 public enum Species {
 	UNCHOSEN("none", false, false, 0, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF),
 	HUMAN("human", false, false, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF),
-	DRAGON("dragon", true, true, 0b1111, 0x8A3B5C, 0xD9C08B, 0xE0662B);
+	DRAGON("dragon", true, true, 0b1111, 0x8A3B5C, 0xD9C08B, 0xE0662B),
+	FOX("fox", true, true, Part.EARS.bit() | Part.SNOUT.bit() | Part.TAIL.bit(),
+			0xD96A2B, 0xF2E3C6, 0x3A2418);
 
 	public enum Part {
 		HORNS("horns", 1),
 		SNOUT("snout", 2),
 		TAIL("tail", 4),
-		WINGS("wings", 8);
+		WINGS("wings", 8),
+		EARS("ears", 16);
 
 		private final String id;
 		private final int bit;
@@ -134,6 +139,20 @@ public enum Species {
 
 	public boolean hasPart(Part part) {
 		return (defaultParts & part.bit()) != 0;
+	}
+
+	/** Parts available to this species, in the order shown in the editor. */
+	public List<Part> parts() {
+		return switch (this) {
+			case DRAGON -> List.of(Part.HORNS, Part.SNOUT, Part.TAIL, Part.WINGS);
+			case FOX -> List.of(Part.EARS, Part.SNOUT, Part.TAIL);
+			default -> List.of();
+		};
+	}
+
+	/** Species shown as cards on the selection screen, in display order. */
+	public static Species[] selectable() {
+		return new Species[]{DRAGON, FOX, HUMAN};
 	}
 
 	public static Species byIdOrNull(String id) {

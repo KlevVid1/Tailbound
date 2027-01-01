@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Client-side pseudo-physics for the 4-segment dragon tail.
+ * Client-side pseudo-physics for a 4-segment tail (dragon and fox).
  *
  * Each joint is a damped spring driven by the player's local velocity (forward /
  * sideways / vertical), body rotation speed and a travelling wave. Stiffness
@@ -16,11 +16,23 @@ import java.util.Map;
  */
 public final class TailPhysics {
 	public static final int SEGMENTS = 4;
-	private static final double[] OMEGA = {32.0, 25.0, 19.0, 14.0}; // natural frequency per joint (rad/s)
-	private static final double ZETA = 0.17;                        // damping ratio (springy, noticeable overshoot)
-	private static final double[] GAIN = {1.0, 0.78, 0.78, 0.78};   // child joint follows parent target
-	private static final double MAX_ANGLE = 0.75;                   // rad per joint
-	private static final Map<Integer, State> STATES = new HashMap<>();
+
+	private record Params(double[] omega, double zeta, double[] gain, double maxAngle) {
+	}
+
+	private static final Params DRAGON = new Params(
+			new double[]{32.0, 25.0, 19.0, 14.0}, // natural frequency per joint (rad/s)
+			0.17,                                  // damping ratio (springy, noticeable overshoot)
+			new double[]{1.0, 0.78, 0.78, 0.78},   // child joint follows parent target
+			0.75);                                 // max angle per joint (rad)
+
+	private static final Params FOX = new Params(
+			new double[]{30.0, 24.0, 18.0, 13.0},
+			0.21,
+			new double[]{1.0, 0.75, 0.75, 0.80},
+			0.85);
+
+	private static final Map<String, State> STATES = new HashMap<>();
 
 	private TailPhysics() {
 	}
@@ -37,19 +49,24 @@ public final class TailPhysics {
 		double sideSm;
 	}
 
+	private static Params params(String speciesId) {
+		return "fox".equals(speciesId) ? FOX : DRAGON;
+	}
+
 	/** Returns {yaw[4], pitch[4]} in radians for the joints tail_1..tail_4. */
-	public static double[][] angles(int entityId, AvatarRenderState state, ClientRenderData.FurExtras extras) {
+	public static double[][] angles(int entityId, String speciesId, AvatarRenderState state, ClientRenderData.FurExtras extras) {
 		if (STATES.size() > 512) {
 			STATES.clear();
 		}
-		State st = STATES.computeIfAbsent(entityId, k -> new State());
+		String key = entityId + ":" + speciesId;
+		State st = STATES.computeIfAbsent(key, k -> new State());
 		double age = state.ageInTicks;
 		double dt = Double.isNaN(st.lastAge) ? 0.0 : (age - st.lastAge) / 20.0;
 		st.lastAge = age;
 
 		if (dt > 0.0005) {
 			dt = Math.min(dt, 0.1);
-			integrate(st, state, extras, age, dt);
+			integrate(st, params(speciesId), state, extras, age, dt);
 		}
 		return new double[][]{
 				{st.yaw[0], st.yaw[1], st.yaw[2], st.yaw[3]},
@@ -57,7 +74,7 @@ public final class TailPhysics {
 		};
 	}
 
-	private static void integrate(State st, AvatarRenderState state, ClientRenderData.FurExtras extras,
+	private static void integrate(State st, Params p, AvatarRenderState state, ClientRenderData.FurExtras extras,
 	                              double age, double dt) {
 		float bodyRot = state.bodyRot;
 		float dYaw = st.initialised ? Mth.wrapDegrees(bodyRot - st.lastBodyRot) : 0.0F;
@@ -100,9 +117,9 @@ public final class TailPhysics {
 		targetPitch[0] = basePitch;
 		for (int i = 1; i < SEGMENTS; i++) {
 			double growth = (0.6 + 0.4 * i);
-			targetYaw[i] = targetYaw[i - 1] * GAIN[i]
+			targetYaw[i] = targetYaw[i - 1] * p.gain()[i]
 					+ Math.sin(phase - i * 0.85) * waveAmp * growth;
-			targetPitch[i] = targetPitch[i - 1] * GAIN[i]
+			targetPitch[i] = targetPitch[i - 1] * p.gain()[i]
 					+ Math.sin(phase * 0.8 - i * 0.7 + 1.1) * waveAmp * 0.55 * growth;
 		}
 
@@ -111,19 +128,19 @@ public final class TailPhysics {
 		double h = dt / steps;
 		for (int s = 0; s < steps; s++) {
 			for (int i = 0; i < SEGMENTS; i++) {
-				double w = OMEGA[i];
-				double accY = (targetYaw[i] - st.yaw[i]) * w * w - st.yawVel[i] * 2.0 * ZETA * w;
+				double w = p.omega()[i];
+				double accY = (targetYaw[i] - st.yaw[i]) * w * w - st.yawVel[i] * 2.0 * p.zeta() * w;
 				st.yawVel[i] += accY * h;
 				st.yaw[i] += st.yawVel[i] * h;
 
-				double accP = (targetPitch[i] - st.pitch[i]) * w * w - st.pitchVel[i] * 2.0 * ZETA * w;
+				double accP = (targetPitch[i] - st.pitch[i]) * w * w - st.pitchVel[i] * 2.0 * p.zeta() * w;
 				st.pitchVel[i] += accP * h;
 				st.pitch[i] += st.pitchVel[i] * h;
 			}
 		}
 		for (int i = 0; i < SEGMENTS; i++) {
-			st.yaw[i] = Mth.clamp(st.yaw[i], -MAX_ANGLE, MAX_ANGLE);
-			st.pitch[i] = Mth.clamp(st.pitch[i], -MAX_ANGLE, MAX_ANGLE);
+			st.yaw[i] = Mth.clamp(st.yaw[i], -p.maxAngle(), p.maxAngle());
+			st.pitch[i] = Mth.clamp(st.pitch[i], -p.maxAngle(), p.maxAngle());
 		}
 	}
 }

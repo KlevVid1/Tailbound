@@ -20,6 +20,10 @@ import java.util.UUID;
 public final class PerkHandler {
 	private static final Identifier DRAGON_SPEED = Tailbound.id("dragon_speed");
 	private static final Identifier DRAGON_KNOCKBACK = Tailbound.id("dragon_knockback");
+	private static final Identifier FOX_SPEED = Tailbound.id("fox_speed");
+	private static final Identifier FOX_HEALTH = Tailbound.id("fox_health");
+	private static final Identifier FOX_SAFE_FALL = Tailbound.id("fox_safe_fall");
+	private static final Identifier FOX_FALL_DAMAGE = Tailbound.id("fox_fall_damage");
 	private static final Identifier WET_FUR = Tailbound.id("wet_fur");
 
 	/** Ticks of remaining wetness per player (so the slowdown lingers after leaving water/rain). */
@@ -41,10 +45,29 @@ public final class PerkHandler {
 		Species species = Species.byId(data.species());
 
 		boolean dragon = cfg.perksEnabled && species == Species.DRAGON;
+		boolean fox = cfg.perksEnabled && species == Species.FOX;
+
+		// Dragon: heavy, sturdy and slow; wings and fire resistance live below.
 		updateModifier(player, Attributes.MOVEMENT_SPEED, DRAGON_SPEED, dragon,
 				-0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		updateModifier(player, Attributes.KNOCKBACK_RESISTANCE, DRAGON_KNOCKBACK, dragon,
 				0.5, AttributeModifier.Operation.ADD_VALUE);
+
+		// Fox: fast, nimble and fragile; night vision is refreshed every tick.
+		updateModifier(player, Attributes.MOVEMENT_SPEED, FOX_SPEED, fox,
+				0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		updateModifier(player, Attributes.MAX_HEALTH, FOX_HEALTH, fox,
+				-2.0, AttributeModifier.Operation.ADD_VALUE);
+		updateModifier(player, Attributes.SAFE_FALL_DISTANCE, FOX_SAFE_FALL, fox,
+				1.5, AttributeModifier.Operation.ADD_VALUE);
+		updateModifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, FOX_FALL_DAMAGE, fox,
+				-0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		if (fox) {
+			if (player.getHealth() > player.getMaxHealth()) {
+				player.setHealth(player.getMaxHealth());
+			}
+			player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 10, 0, true, false, false));
+		}
 
 		if (dragon) {
 			// Wings: slow falling while airborne (not while gliding with an elytra, not in vehicles).

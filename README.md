@@ -2,7 +2,7 @@
 
 A Fabric mod for Minecraft **26.3** that adds playable furry species with blocky accessories layered over the vanilla player model, an in-game appearance editor, and species-specific gameplay traits.
 
-**Version 0.1.0** introduces the first non-human species, the Dragon. More species are planned. Each species has its own traits, which are shown in-game in the Tailbound screen.
+**Version 0.1.0** includes the Dragon and the Fox alongside the default human species. More species are planned. Each species has its own traits, which are shown in-game in the Tailbound screen.
 
 ## Installation
 
@@ -27,7 +27,7 @@ Cloth Config, ModMenu, EMF, SkinLayers3D, and CreativeCore are optional. The mod
 ## Tailbound screen (`K`)
 
 - **Species list:** selectable cards with a description and trait list; locked species cards are shown as unavailable. The lower **Coming soon** block lists species planned for later.
-- **Live preview:** a rotating 3D preview of your character with part chips (Horns, Snout, Tail, Wings). Part chips are disabled for the human species.
+- **Live preview:** a rotating 3D preview of your character with part chips for the selected species (for example Horns, Snout, Tail, and Wings for the dragon; Ears, Snout, and Tail for the fox). The human species has no parts.
   - **LMB + drag** on empty preview space rotates the model; **mouse wheel** zooms from 0.5x to 2.2x.
   - **Move tool:** shows colored X (red), Y (green), and Z (blue) arrows on the selected part. Drag an arrow to move the part along that axis.
   - **Scale tool:** replaces arrows with X/Y/Z square handles. Drag a handle to scale the part along that axis from 50% to 250% in 5% steps.
@@ -36,7 +36,7 @@ Cloth Config, ModMenu, EMF, SkinLayers3D, and CreativeCore are optional. The mod
   - **RMB on a part chip** resets that part's offset and scale.
   - Offsets and scales are stored per player and synced with the rest of the appearance. Current values are shown in a hint above the preview.
 - **Description panel:** shows the selected species' description and traits, with green `+` markers for benefits and red `−` markers for drawbacks. A note reminds that racial traits apply on top of armor.
-- **Paint bar:** three slots (Scales, Horns & bone, Membrane) and a palette of 24 swatches. Pick a slot, then click a swatch to recolor that part immediately. Exact colors can still be set with `/tailbound color <slot> RRGGBB`.
+- **Paint bar:** three slots labelled for the current species (for example Scales, Horns & bone, Membrane for the dragon; Fur, Light markings, Dark markings for the fox) and a palette of 24 swatches. Pick a slot, then click a swatch to recolor that part immediately. Exact colors can still be set with `/tailbound color <slot> RRGGBB`.
 
 ## Controls
 
@@ -49,8 +49,9 @@ Commands do not require operator permissions:
 
 ```
 /tailbound set dragon
+/tailbound set fox
 /tailbound set human
-/tailbound part horns|snout|tail|wings true|false
+/tailbound part horns|snout|tail|wings|ears true|false
 /tailbound color primary|secondary|accent RRGGBB
 /tailbound info
 /tailbound reload
@@ -71,7 +72,7 @@ export JAVA_HOME=/usr/lib/jvm/java-25-openjdk
 ./gradlew runServer      # launch the development server (create run/eula.txt with eula=true)
 ```
 
-The dragon model source is `model/dragon.bbmodel` (built in Blockbench), converted by `tools/bbmodel_to_geometry.py` into `src/client/resources/assets/tailbound/geometry/dragon.json`.
+The model sources are `model/dragon.bbmodel` and `model/fox.bbmodel` (Blockbench projects), converted by `tools/bbmodel_to_geometry.py` into the files under `src/client/resources/assets/tailbound/geometry/`.
 
 ## Project structure
 
@@ -79,7 +80,7 @@ The dragon model source is `model/dragon.bbmodel` (built in Blockbench), convert
 src/main/java/dev/tailbound/          species, player data, networking, traits, commands, config, mixins
 src/client/java/dev/tailbound/client/ render layer, textures, screen, keybinds, render-state mixin
 src/*/resources/                      fabric.mod.json, translations, damage datapack, geometry, icon
-model/dragon.bbmodel                  Blockbench model source
+model/*.bbmodel                       Blockbench model sources
 tools/bbmodel_to_geometry.py          model converter
 docs/TESTING.md                       manual testing checklist
 ```
@@ -87,6 +88,6 @@ docs/TESTING.md                       manual testing checklist
 ## Credits and AI disclosure
 
 - Idea, species/trait requirements, balance, and testing: **KlevVid1**.
-- Code, dragon model, texts, and documentation were created together with the AI agent **OpenCode (DeepSeek V4.1 Flash)** under the author's direction. The model was built in Blockbench 5.2.4 via Minecraft-Blockbench-MCP.
+- Code, models, texts, and documentation were created together with the AI agent **OpenCode (DeepSeek V4.1 Flash)** under the author's direction. The dragon model was built in Blockbench 5.2.4 via Minecraft-Blockbench-MCP; the fox model is stored as a Blockbench project as well.
 - No third-party models, textures, or sounds were used; all assets are original.
 - License: CC0-1.0 (see `LICENSE`).

@@ -11,11 +11,11 @@ import net.minecraft.resources.Identifier;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Generates tinted 64x64 blocky textures for dragon materials at runtime. */
-public final class DragonTextures {
+/** Generates tinted 64x64 blocky textures for species materials at runtime. */
+public final class SpeciesTextures {
 	private static final Map<String, RenderType> CACHE = new HashMap<>();
 
-	private DragonTextures() {
+	private SpeciesTextures() {
 	}
 
 	public static RenderType renderType(String material, int rgb) {
@@ -56,22 +56,54 @@ public final class DragonTextures {
 				int highlight = ((x % 8 == 4) && (y % 8 == 4)) ? 5 : 0;
 				yield 228 + vein + highlight;
 			}
+			case "fur" -> {
+				// clean 4x4 fur tuft grid with a soft highlight and a slightly darker bottom edge
+				int cell = (((x / 4) + (y / 4)) & 1) == 0 ? 234 : 226;
+				int cx = x % 4;
+				int cy = y % 4;
+				int value = cell;
+				if (cy == 3) {
+					value -= 7;
+				}
+				if (cx == 0 && cy == 0) {
+					value += 5;
+				} else if (cx == 1 && cy == 1) {
+					value += 2;
+				}
+				yield value;
+			}
+			case "cream" -> {
+				// lighter markings: softer tufts, subtle horizontal strokes
+				int cell = (((x / 4) + (y / 4)) & 1) == 0 ? 236 : 231;
+				int stroke = (y % 6 == 0) ? -6 : ((y % 6 == 3) ? 3 : 0);
+				int value = cell + stroke;
+				if (x % 4 == 3) {
+					value -= 4;
+				}
+				yield value;
+			}
+			case "tip" -> {
+				// dark markings: compact fur pattern for ear tips and socks
+				int cell = (((x / 3) + (y / 3)) & 1) == 0 ? 226 : 218;
+				int stroke = ((x + y) % 6 == 0) ? -6 : 0;
+				yield cell + stroke;
+			}
 			case "dark" -> 196 + (((x + y) % 5 == 0) ? 8 : 0) - ((y % 16 == 0) ? 10 : 0);
 			default -> {
-				// clean 4x4 scale grid with a soft highlight and shaded bottom/right edges
+				// dragon scales: clean 4x4 scale grid with a soft highlight and shaded bottom/right edges
 				int cell = (((x / 4) + (y / 4)) & 1) == 0 ? 232 : 222;
 				int cx = x % 4;
 				int cy = y % 4;
-				int shade = cell;
+				int value = cell;
 				if (cx == 3 || cy == 3) {
-					shade -= 10;
+					value -= 10;
 				}
 				if (cx == 0 && cy == 0) {
-					shade += 8;
+					value += 8;
 				} else if (cx == 1 && cy == 1) {
-					shade += 4;
+					value += 4;
 				}
-				yield shade;
+				yield value;
 			}
 		};
 	}

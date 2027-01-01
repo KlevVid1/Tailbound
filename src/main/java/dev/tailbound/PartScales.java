@@ -7,26 +7,27 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * Per-part scale in percent (50..250, step 5) for the four dragon parts.
+ * Per-part scale in percent (50..250, step 5) for the player parts
+ * (horns, snout, tail, wings, ears).
  * Packed as 6 bits per axis, where the stored unit is 5 percent (10..50).
+ * The {@code ears} field is optional in saved data so older worlds load at 100%.
  */
-public record PartScales(int horns, int snout, int tail, int wings) {
+public record PartScales(int horns, int snout, int tail, int wings, int ears) {
 	public static final int MIN_PERCENT = 50;
 	public static final int MAX_PERCENT = 250;
 	public static final int STEP_PERCENT = 5;
 	private static final int DEFAULT_UNITS = 20; // 20 * 5% = 100%
+	private static final int DEFAULT_PACKED = pack(DEFAULT_UNITS, DEFAULT_UNITS, DEFAULT_UNITS);
 
 	public static final PartScales ONE = new PartScales(
-			pack(DEFAULT_UNITS, DEFAULT_UNITS, DEFAULT_UNITS),
-			pack(DEFAULT_UNITS, DEFAULT_UNITS, DEFAULT_UNITS),
-			pack(DEFAULT_UNITS, DEFAULT_UNITS, DEFAULT_UNITS),
-			pack(DEFAULT_UNITS, DEFAULT_UNITS, DEFAULT_UNITS));
+			DEFAULT_PACKED, DEFAULT_PACKED, DEFAULT_PACKED, DEFAULT_PACKED, DEFAULT_PACKED);
 
 	public static final Codec<PartScales> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.INT.fieldOf("horns").forGetter(PartScales::horns),
 			Codec.INT.fieldOf("snout").forGetter(PartScales::snout),
 			Codec.INT.fieldOf("tail").forGetter(PartScales::tail),
-			Codec.INT.fieldOf("wings").forGetter(PartScales::wings)
+			Codec.INT.fieldOf("wings").forGetter(PartScales::wings),
+			Codec.INT.optionalFieldOf("ears", DEFAULT_PACKED).forGetter(PartScales::ears)
 	).apply(instance, PartScales::new));
 
 	public static final StreamCodec<ByteBuf, PartScales> STREAM_CODEC = StreamCodec.composite(
@@ -34,6 +35,7 @@ public record PartScales(int horns, int snout, int tail, int wings) {
 			ByteBufCodecs.VAR_INT, PartScales::snout,
 			ByteBufCodecs.VAR_INT, PartScales::tail,
 			ByteBufCodecs.VAR_INT, PartScales::wings,
+			ByteBufCodecs.VAR_INT, PartScales::ears,
 			PartScales::new
 	);
 
@@ -50,7 +52,8 @@ public record PartScales(int horns, int snout, int tail, int wings) {
 			case 0 -> horns;
 			case 1 -> snout;
 			case 2 -> tail;
-			default -> wings;
+			case 3 -> wings;
+			default -> ears;
 		};
 	}
 
@@ -63,7 +66,7 @@ public record PartScales(int horns, int snout, int tail, int wings) {
 		return clampPercent(percent) / STEP_PERCENT;
 	}
 
-	/** Scale percent for the given part (0=horns, 1=snout, 2=tail, 3=wings) and axis (0=x, 1=y, 2=z). */
+	/** Scale percent for the given part (0=horns, 1=snout, 2=tail, 3=wings, 4=ears) and axis (0=x, 1=y, 2=z). */
 	public int percent(Species.Part part, int axis) {
 		int u = units(packed(part.ordinal()), axis);
 		int p = u * STEP_PERCENT;
@@ -89,7 +92,7 @@ public record PartScales(int horns, int snout, int tail, int wings) {
 	}
 
 	public PartScales reset(Species.Part part) {
-		return withPacked(part.ordinal(), pack(DEFAULT_UNITS, DEFAULT_UNITS, DEFAULT_UNITS));
+		return withPacked(part.ordinal(), DEFAULT_PACKED);
 	}
 
 	public PartScales resetAll() {
@@ -98,10 +101,11 @@ public record PartScales(int horns, int snout, int tail, int wings) {
 
 	private PartScales withPacked(int partIndex, int packed) {
 		return switch (partIndex) {
-			case 0 -> new PartScales(packed, snout, tail, wings);
-			case 1 -> new PartScales(horns, packed, tail, wings);
-			case 2 -> new PartScales(horns, snout, packed, wings);
-			default -> new PartScales(horns, snout, tail, packed);
+			case 0 -> new PartScales(packed, snout, tail, wings, ears);
+			case 1 -> new PartScales(horns, packed, tail, wings, ears);
+			case 2 -> new PartScales(horns, snout, packed, wings, ears);
+			case 3 -> new PartScales(horns, snout, tail, packed, ears);
+			default -> new PartScales(horns, snout, tail, wings, packed);
 		};
 	}
 
