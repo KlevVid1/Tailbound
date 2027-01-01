@@ -41,6 +41,8 @@ def material(name: str) -> str:
         return "membrane"
     if name.startswith("scale_"):
         return "scale"
+    if name.startswith("dark_"):
+        return "dark"
     raise ValueError(f"unknown material for cube {name}")
 
 

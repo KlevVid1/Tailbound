@@ -24,7 +24,7 @@ public class DragonPartsLayer extends RenderLayer<AvatarRenderState, PlayerModel
 	public DragonPartsLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
 		PlayerModel parentModel = getParentModel();
-		for (String material : new String[]{"scale", "horn", "membrane"}) {
+		for (String material : new String[]{"scale", "horn", "membrane", "dark"}) {
 			models.put(material, new DragonAccessoryModel(parentModel, material));
 		}
 	}
@@ -42,6 +42,7 @@ public class DragonPartsLayer extends RenderLayer<AvatarRenderState, PlayerModel
 			int rgb = switch (e.getKey()) {
 				case "scale" -> data.primary();
 				case "horn" -> data.secondary();
+				case "dark" -> 0x140D14;
 				default -> data.accent();
 			};
 			collector.submitModel(e.getValue(), state, pose,

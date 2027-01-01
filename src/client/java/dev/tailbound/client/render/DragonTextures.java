@@ -46,20 +46,33 @@ public final class DragonTextures {
 	/** Grayscale detail pattern; the actual hue comes from the player's color. */
 	private static int shade(String material, int x, int y) {
 		return switch (material) {
-			case "horn" -> 190 + ((y / 3 + x / 6) % 2) * 25 + detail(x, y, 7);
-			case "membrane" -> {
-				int vein = ((x + y) % 9 == 0 || (x - y + 64) % 11 == 0) ? -45 : 0;
-				yield 205 + vein + detail(x, y, 5);
+			case "horn" -> {
+				int band = (y % 4 == 0) ? 6 : (y % 4 == 3 ? -8 : 0);
+				int ridge = (x % 8 == 0) ? -4 : 0;
+				yield 236 + band + ridge;
 			}
-			default -> { // scales
-				int cell = ((x / 4) + (y / 4)) % 2 == 0 ? 200 : 175;
-				boolean groove = x % 4 == 0 || y % 4 == 0;
-				yield Math.max(90, cell + (groove ? -35 : 0) + detail(x, y, 9));
+			case "membrane" -> {
+				int vein = ((x + y) % 8 == 0) ? -16 : (((x - y + 64) % 8 == 0) ? -12 : 0);
+				int highlight = ((x % 8 == 4) && (y % 8 == 4)) ? 5 : 0;
+				yield 228 + vein + highlight;
+			}
+			case "dark" -> 180 + (((x + y) % 3 == 0) ? 10 : 0);
+			default -> {
+				// clean 4x4 scale grid with a soft highlight and shaded bottom/right edges
+				int cell = (((x / 4) + (y / 4)) & 1) == 0 ? 232 : 222;
+				int cx = x % 4;
+				int cy = y % 4;
+				int shade = cell;
+				if (cx == 3 || cy == 3) {
+					shade -= 10;
+				}
+				if (cx == 0 && cy == 0) {
+					shade += 8;
+				} else if (cx == 1 && cy == 1) {
+					shade += 4;
+				}
+				yield shade;
 			}
 		};
-	}
-
-	private static int detail(int x, int y, int seed) {
-		return ((x * 13 + y * 7 + seed * 3) % 13) - 6;
 	}
 }

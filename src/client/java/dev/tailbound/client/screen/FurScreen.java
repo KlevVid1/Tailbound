@@ -213,7 +213,7 @@ public class FurScreen extends Screen {
 		float oz = data.offsets().z(part);
 		return switch (part) {
 			case HORNS -> new float[]{ox, -12.0F + oy, 1.5F + oz};
-			case SNOUT -> new float[]{ox, -3.0F + oy, -5.0F + oz};
+			case SNOUT -> new float[]{ox, -3.7F + oy, -5.2F + oz};
 			case TAIL -> new float[]{ox, 15.0F + oy, 10.0F + oz};
 			default -> new float[]{ox, 2.0F + oy, 3.0F + oz};
 		};
