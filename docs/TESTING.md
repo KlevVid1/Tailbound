@@ -1,10 +1,10 @@
-# Tailbound 0.1.0 — Manual Testing Checklist
+# Tailbound 0.2.0 — Manual Testing Checklist
 
-Test in a **separate copy of the 26.3 instance** with `tailbound-0.1.0.jar` and Fabric API `0.170.0+26.3`. Other mods can stay enabled to check compatibility.
+Test in a **separate copy of the 26.3 instance** with `tailbound-0.2.0.jar` and Fabric API `0.170.0+26.3`. Other mods can stay enabled to check compatibility.
 
 ## 1. Launch
 
-- [ ] The game starts, Tailbound 0.1.0 appears in the mod list, and the log contains `Tailbound loaded: dragon first, humans beware of the bite.`
+- [ ] The game starts, Tailbound 0.2.0 appears in the mod list, and the log contains `Tailbound loaded: dragon first, humans beware of the bite.`
 - [ ] The controls menu has a Tailbound category with bindings for `K` (menu) and `G` (interaction).
 
 ## 2. Species and appearance

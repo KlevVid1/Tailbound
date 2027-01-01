@@ -2,15 +2,15 @@
 
 A Fabric mod for Minecraft **26.3** that adds playable furry species with blocky accessories layered over the vanilla player model, an in-game appearance editor, and species-specific gameplay traits.
 
-**Version 0.1.0** includes the Dragon and the Fox alongside the default human species. More species are planned. Each species has its own traits, which are shown in-game in the Tailbound screen.
+**Version 0.2.0** includes the Dragon and the Fox alongside the default human species. More species are planned. Each species has its own traits, which are shown in-game in the Tailbound screen.
 
 ## Installation
 
 1. Copy the `26.3` instance in PrismLauncher (keep your main world untouched).
 2. In the copy, open the `minecraft/mods` folder:
-   - put `tailbound-0.1.0.jar` there (download it from the Releases page or build it from source);
+   - put `tailbound-0.2.0.jar` there (download it from the Releases page or build it from source);
    - make sure `fabric-api` **0.170.0+26.3** is installed.
-3. Launch the instance. **Tailbound 0.1.0** should appear in the mod list.
+3. Launch the instance. **Tailbound 0.2.0** should appear in the mod list.
 
 Requirements: Minecraft 26.3, Fabric Loader 0.20.1+, Fabric API 0.170.0+26.3, and Java 25.
 
@@ -67,7 +67,7 @@ JDK 25 is required.
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-25-openjdk
-./gradlew build          # build/libs/tailbound-0.1.0.jar
+./gradlew build          # build/libs/tailbound-0.2.0.jar
 ./gradlew runClient      # launch the development client
 ./gradlew runServer      # launch the development server (create run/eula.txt with eula=true)
 ```
