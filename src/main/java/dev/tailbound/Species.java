@@ -2,9 +2,9 @@ package dev.tailbound;
 
 /** Species registry. Dragon is the first playable species; human is the default. */
 public enum Species {
-	UNCHOSEN("none", false, 0, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF),
-	HUMAN("human", false, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF),
-	DRAGON("dragon", true, 0b1111, 0x8A3B5C, 0xD9C08B, 0xE0662B);
+	UNCHOSEN("none", false, false, 0, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF),
+	HUMAN("human", false, false, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF),
+	DRAGON("dragon", true, true, 0b1111, 0x8A3B5C, 0xD9C08B, 0xE0662B);
 
 	public enum Part {
 		HORNS("horns", 1),
@@ -82,14 +82,16 @@ public enum Species {
 
 	private final String id;
 	private final boolean furry;
+	private final boolean predator;
 	private final int defaultParts;
 	private final int defaultPrimary;
 	private final int defaultSecondary;
 	private final int defaultAccent;
 
-	Species(String id, boolean furry, int defaultParts, int defaultPrimary, int defaultSecondary, int defaultAccent) {
+	Species(String id, boolean furry, boolean predator, int defaultParts, int defaultPrimary, int defaultSecondary, int defaultAccent) {
 		this.id = id;
 		this.furry = furry;
+		this.predator = predator;
 		this.defaultParts = defaultParts;
 		this.defaultPrimary = defaultPrimary;
 		this.defaultSecondary = defaultSecondary;
@@ -102,6 +104,11 @@ public enum Species {
 
 	public boolean furry() {
 		return furry;
+	}
+
+	/** Predators can bite animals for food and get a small hunger bonus when biting humans. */
+	public boolean predator() {
+		return predator;
 	}
 
 	public int defaultParts() {

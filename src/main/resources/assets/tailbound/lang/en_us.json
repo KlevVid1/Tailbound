@@ -10,7 +10,7 @@
   "tailbound.color.accent": "Membranes",
   "key.categories.tailbound": "Tailbound",
   "key.tailbound.menu": "Tailbound menu",
-  "key.tailbound.bite": "Bite (furry → human)",
+  "key.tailbound.bite": "Bite (human / animal)",
   "tailbound.screen.title": "Tailbound — species & looks",
   "tailbound.screen.species": "Species: %s",
   "tailbound.screen.part.on": "%s: on",
@@ -80,5 +80,8 @@
   "tailbound.ui.preview.tool.move": "Move: drag the X/Y/Z arrows",
   "tailbound.ui.preview.tool.scale": "Scale: drag the X/Y/Z handles",
   "tailbound.ui.preview.offset": "%s: x %d, y %d, z %d",
-  "tailbound.ui.preview.scaleinfo": "%s: X %d%%, Y %d%%, Z %d%%"
+  "tailbound.ui.preview.scaleinfo": "%s: X %d%%, Y %d%%, Z %d%%",
+  "message.tailbound.bite.success.predator": "You bit %s! Half a heart through armor, +%s hunger.",
+  "message.tailbound.bite.animal": "You bit %s and fed yourself: +%s hunger.",
+  "message.tailbound.bite.no_target.predator": "No human or animal in front of you."
 }

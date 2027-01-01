@@ -10,7 +10,7 @@
   "tailbound.color.accent": "Перепонки",
   "key.categories.tailbound": "Tailbound",
   "key.tailbound.menu": "Меню Tailbound",
-  "key.tailbound.bite": "Цапнуть (фурри → человек)",
+  "key.tailbound.bite": "Цапнуть (человек / животное)",
   "tailbound.screen.title": "Tailbound — вид и внешность",
   "tailbound.screen.species": "Вид: %s",
   "tailbound.screen.part.on": "%s: вкл",
@@ -80,5 +80,8 @@
   "tailbound.ui.preview.tool.move": "Перемещение: тяни стрелки X/Y/Z",
   "tailbound.ui.preview.tool.scale": "Размер: тяни ручки X/Y/Z",
   "tailbound.ui.preview.offset": "%s: x %d, y %d, z %d",
-  "tailbound.ui.preview.scaleinfo": "%s: X %d%%, Y %d%%, Z %d%%"
+  "tailbound.ui.preview.scaleinfo": "%s: X %d%%, Y %d%%, Z %d%%",
+  "message.tailbound.bite.success.predator": "Ты цапнул %s! Полсердца сквозь броню, +%s голода.",
+  "message.tailbound.bite.animal": "Ты цапнул %s и подкрепился: +%s голода.",
+  "message.tailbound.bite.no_target.predator": "Перед тобой нет ни человека, ни животного."
 }

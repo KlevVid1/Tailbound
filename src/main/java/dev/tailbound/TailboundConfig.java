@@ -18,8 +18,16 @@ public final class TailboundConfig {
 	public boolean wetFurEnabled = true;
 	/** Joke content: bald ape surcharge, bite, messages. */
 	public boolean jokesEnabled = true;
-	/** Allows furries to bite humans (0.5 heart). */
+	/** Allows furries to bite humans (0.5 heart) and predators to bite animals for food. */
 	public boolean biteEnabled = true;
+	/** Allows predator species to bite animals and restore hunger. */
+	public boolean animalBiteEnabled = true;
+	/** Damage dealt to an animal per bite. */
+	public double animalBiteDamage = 2.0;
+	/** Hunger points restored when a predator bites an animal (1 point = half a drumstick). */
+	public int animalBiteHunger = 2;
+	/** Hunger points restored when a predator bites a human (slightly less than from animals). */
+	public int humanBiteHunger = 1;
 	/** Racial damage uses a damage type that ignores armor and enchantments. */
 	public boolean racialDamageBypassesArmor = true;
 	/** Seconds between bites. */
