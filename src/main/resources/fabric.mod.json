@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "tailbound",
+	"version": "${version}",
+	"name": "Tailbound",
+	"description": "Furry species for Minecraft: blocky dragon horns, tail, wings and snout, dragon perks, and a very serious bald ape situation.",
+	"authors": [
+		"Klevvid"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/tailbound/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.tailbound.Tailbound"
+		],
+		"client": [
+			"dev.tailbound.client.TailboundClient"
+		]
+	},
+	"mixins": [
+		"tailbound.mixins.json",
+		{
+			"config": "tailbound.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,56 @@
+package dev.tailbound;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Simple JSON config in config/tailbound.json. */
+public final class TailboundConfig {
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+	/** Enables species attribute/effect perks (dragon wings, speed, hunger...). */
+	public boolean perksEnabled = true;
+	/** Wet fur slowdown for non-humans. */
+	public boolean wetFurEnabled = true;
+	/** Joke content: bald ape surcharge, bite, messages. */
+	public boolean jokesEnabled = true;
+	/** Allows furries to bite humans (0.5 heart). */
+	public boolean biteEnabled = true;
+	/** Racial damage uses a damage type that ignores armor and enchantments. */
+	public boolean racialDamageBypassesArmor = true;
+	/** Seconds between bites. */
+	public int biteCooldownSeconds = 10;
+
+	public static TailboundConfig load() {
+		Path path = FabricLoader.getInstance().getConfigDir().resolve("tailbound.json");
+		TailboundConfig config = new TailboundConfig();
+		try {
+			if (Files.exists(path)) {
+				TailboundConfig loaded = GSON.fromJson(Files.readString(path), TailboundConfig.class);
+				if (loaded != null) {
+					config = loaded;
+				}
+			} else {
+				Files.createDirectories(path.getParent());
+				Files.writeString(path, GSON.toJson(config));
+			}
+		} catch (IOException | RuntimeException e) {
+			Tailbound.LOGGER.warn("Could not read config, using defaults", e);
+		}
+		return config;
+	}
+
+	public void save() {
+		Path path = FabricLoader.getInstance().getConfigDir().resolve("tailbound.json");
+		try {
+			Files.createDirectories(path.getParent());
+			Files.writeString(path, GSON.toJson(this));
+		} catch (IOException e) {
+			Tailbound.LOGGER.warn("Could not save config", e);
+		}
+	}
+}
