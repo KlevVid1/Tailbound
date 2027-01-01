@@ -1,50 +1,51 @@
 # Tailbound
 
-Fabric-мод для Minecraft **26.3**: фурри-виды с блоковыми аксессуарами поверх ванильной модели игрока, перками и щепоткой шуток про лысых приматов.
+A Fabric mod for Minecraft **26.3** that adds playable furry species with blocky accessories layered over the vanilla player model, an in-game appearance editor, and species-specific gameplay traits.
 
-**Первая версия (0.1.0): дракон + человек.** Остальные виды (волк, лис, собака, кошка, кролик, енот, красная панда, олень, птица, выдра) будут добавлены после проверки дракона.
+**Version 0.1.0** introduces the first non-human species, the Dragon. More species are planned. Each species has its own traits, which are shown in-game in the Tailbound screen.
 
-## Установка
+## Installation
 
-1. Скопируй инстанс `26.3` в PrismLauncher (не трогай основной мир).
-2. В копии открой папку `minecraft/mods`:
-   - положи `dist/tailbound-0.1.0.jar`;
-   - обнови `fabric-api` до **0.170.0+26.3** (старый 0.168.0 лучше заменить, файл взять с Modrinth/CurseForge или из maven.fabricmc.net).
-3. Запусти инстанс. В списке модов должен появиться **Tailbound 0.1.0**.
+1. Copy the `26.3` instance in PrismLauncher (keep your main world untouched).
+2. In the copy, open the `minecraft/mods` folder:
+   - put `tailbound-0.1.0.jar` there (download it from the Releases page or build it from source);
+   - make sure `fabric-api` **0.170.0+26.3** is installed.
+3. Launch the instance. **Tailbound 0.1.0** should appear in the mod list.
 
-Зависимости: только Fabric API. Cloth Config/ModMenu/EMF/SkinLayers3D/CreativeCore не обязательны; мод проверялся на совместимость с ними в твоей сборке.
+Requirements: Minecraft 26.3, Fabric Loader 0.20.1+, Fabric API 0.170.0+26.3, and Java 25.
 
-## Выбор вида — один раз и навсегда
+Cloth Config, ModMenu, EMF, SkinLayers3D, and CreativeCore are optional. The mod was tested alongside them for compatibility.
 
-- При **первом входе в мир** (не при создании мира) у игрока ещё нет вида: через секунду после загрузки автоматически открывается экран выбора, и закрыть его по `Esc` нельзя, пока вид не выбран.
-- Клик по карточке слева показывает описание и перки; кнопка **«Выбрать навсегда»** отправляет выбор на сервер. Сервер принимает смену вида только у игрока без вида; после выбора вид зафиксирован.
-- Команда `/tailbound set <species>` работает только пока вид не выбран; после выбора отвечает «Вид уже выбран навсегда…».
-- Части и цвета после выбора менять можно (экран по `K` открывается в режиме с замочком на чужих видах). Механика смены вида — на будущее.
-- Выбранный вид и внешность сохраняются в данных игрока и синхронизируются в LAN.
+## Species selection
 
-## Экран Tailbound (`K`)
+- A species is chosen **once, on first joining a world** (not when creating the world). About a second after loading, the selection screen opens automatically and cannot be dismissed with `Esc` until a species is confirmed.
+- Clicking a card shows its description and traits. The **Choose permanently** button sends the selection to the server. The server accepts a species change only for a player who has not chosen one yet; after that, the choice is locked.
+- `/tailbound set <species>` only works while no species is chosen. After that it reports that the species is already locked.
+- Appearance remains editable after selection: parts, offsets, scales, and colors. Use `K` to open the editor. A future mechanic may allow changing species later.
+- Chosen species and appearance are stored in player data and synced in LAN.
 
-- **Слева — виды:** Дракон и Лысый примат, ниже — список видов, которые появятся позже. До выбора видов карточки выбираются, есть кнопка «Выбрать навсегда»; после выбора показано «Вид зафиксирован», а вторая карточка неактивна.
-- **В центре — живое превью персонажа** и чипы частей: Рога, Морда, Хвост, Крылья. У человека чипы неактивны.
-  - **ЛКМ + перетаскивание** по пустому месту превью — свободно вращать модель (влево-вправо — поворот, вверх-вниз — наклон). **Колесо** — зум 0.5×–2.2×.
-  - **Две вкладки-инструмента** в правом верхнем углу превью (как в Blender):
-    - **«Двигать»** — у выбранной части появляются цветные стрелки осей **X (красная), Y (зелёная), Z (синяя)**. Тяни стрелку — часть едет строго по этой оси.
-    - **«Размер»** — вместо стрелок осевые ручки-квадратики X/Y/Z. Тяни ручку — масштаб части по этой оси меняется от 50% до 250% с шагом 5%.
-  - **ЛКМ по чипу части** — включить/выключить часть и выбрать её (активный чип обводится золотым).
-  - **ПКМ + перетаскивание** по превью — быстрое свободное перемещение выбранной части в плоскости X/Y; **Ctrl + колесо** — сдвиг по глубине (Z).
-  - **ПКМ по чипу** — сбросить и смещение, и масштаб этой части.
-  - Смещения и масштабы хранятся у игрока и синхронизируются как остальная внешность; в подсказке сверху превью показываются текущие значения (x/y/z или проценты по осям).
-- **Справа — описание вида и список особенностей:** зелёные `+` — плюсы, красные `−` — минусы/компенсация, внизу памятка, что расовые перки работают поверх брони.
-- **Снизу — покраска:** три слота (Чешуя, Рога и кости, Перепонки), у каждого свой цвет-образец; клик по слоту выбирает, что красить, клик по свотчу из палитры из 24 цветов мгновенно перекрашивает часть. Точный цвет по-прежнему задаётся командой `/tailbound color <slot> RRGGBB`.
+## Tailbound screen (`K`)
 
-## Управление
+- **Species list:** selectable cards with a description and trait list; locked species cards are shown as unavailable. The lower **Coming soon** block lists species planned for later.
+- **Live preview:** a rotating 3D preview of your character with part chips (Horns, Snout, Tail, Wings). Part chips are disabled for the human species.
+  - **LMB + drag** on empty preview space rotates the model; **mouse wheel** zooms from 0.5x to 2.2x.
+  - **Move tool:** shows colored X (red), Y (green), and Z (blue) arrows on the selected part. Drag an arrow to move the part along that axis.
+  - **Scale tool:** replaces arrows with X/Y/Z square handles. Drag a handle to scale the part along that axis from 50% to 250% in 5% steps.
+  - **LMB on a part chip** toggles the part and selects it (the active chip has a golden outline).
+  - **RMB + drag** on the preview moves the selected part freely in the X/Y plane; **Ctrl + wheel** moves it along Z.
+  - **RMB on a part chip** resets that part's offset and scale.
+  - Offsets and scales are stored per player and synced with the rest of the appearance. Current values are shown in a hint above the preview.
+- **Description panel:** shows the selected species' description and traits, with green `+` markers for benefits and red `−` markers for drawbacks. A note reminds that racial traits apply on top of armor.
+- **Paint bar:** three slots (Scales, Horns & bone, Membrane) and a palette of 24 swatches. Pick a slot, then click a swatch to recolor that part immediately. Exact colors can still be set with `/tailbound color <slot> RRGGBB`.
 
-| Клавиша | Действие |
+## Controls
+
+| Key | Action |
 |---|---|
-| `K` | экран Tailbound в духе выбора расы: список видов, живое превью персонажа, описание с перками, переключатели частей и палитра-«покраска» |
-| `G` | цапнуть человека (если ты фурри и он перед тобой) |
+| `K` | Open the Tailbound screen |
+| `G` | Use your species' context interaction |
 
-Команды (работают без прав оператора):
+Commands do not require operator permissions:
 
 ```
 /tailbound set dragon
@@ -55,71 +56,37 @@ Fabric-мод для Minecraft **26.3**: фурри-виды с блоковым
 /tailbound reload
 ```
 
-## Что делает дракон
+## Configuration
 
-- **Аксессуары:** рога (8 сегментов на рог с загибом), морда, шипастый хвост из 4 костей-сегментов и крылья (складываются на земле, раскрываются в падении/полёте). Всё съёмное и перекрашиваемое — можно оставить только уши/хвост/что нужно поверх своего нарисованного скина.
-- **Хвост — скелетная псевдофизика:** 4 пружинных сустава с затуханием; хвост догоняет корпус при беге и стрейфе, закручивается на поворотах, поджимается при прыжке и взлёте, вытягивается при падении, покачивается в покое и активно волнообразно двигается в воде.
-- **Медленное падение** (крылья) — пока дракон в воздухе; урон от падения не наносится. Скорость снижения чуть выше ванильного Slow Falling (по умолчанию 0.7 блока/тик против ~0.49), настраивается `dragonFallSpeed` в конфиге (0.5–3.0).
-- **Огненный урон −50%** — считается от урона после брони; броня и зачарования не отменяют эту расовую особенность.
-- **Устойчивость к отбрасыванию +0.5.**
-- **Компенсация:** −10% скорости, голод тратится быстрее (+0.08 истощения каждые 2 сек).
-- **Мокрый мех:** все звери (включая драконов) в воде/дожде и ~5 секунд после получают −10% скорости. Людей это не касается — «привилегия лысых».
-- **Лысый примат (человек):** ванильный баланс, но жители продают ему на 10% дороже, а любой фурри может цапнуть его на **0.5 сердца (1 HP)**.
-- **Укус (`G`):**
-  - **фурри → человек:** 0.5 сердца (1 HP) через тип урона `tailbound:bite` с тегами `bypasses_armor`, `bypasses_enchantments`, `bypasses_resistance` — броня, Protection и Resistance не помогают; креатив/спектатор не цель;
-  - **хищники → животные** (`Animal`: коровы, свиньи, овцы, куры, кролики и т.п.): укус наносит 2 HP и **восстанавливает голод** — `animalBiteHunger` (по умолчанию +2 пункта = 1 половинка окорочка);
-  - **хищники → человек:** кроме шутки даёт **чуть меньше голода**, чем животное — `humanBiteHunger` (по умолчанию +1 пункт);
-  - **кулдаун общий для всех укусов** — `biteCooldownSeconds` (по умолчанию 10 с);
-  - флаг «хищник» — свойство вида (`Species.predator`): у дракона включён, у человека нет; будущие хищные расы получат его автоматически.
+A configuration file is created at `config/tailbound.json` on first launch. After editing it, run `/tailbound reload` to apply changes without restarting the game.
 
-## Конфиг
+## Building from source
 
-`config/tailbound.json` (создаётся при первом запуске; после правки — `/tailbound reload`):
-
-```json
-{
-  "perksEnabled": true,
-  "wetFurEnabled": true,
-  "jokesEnabled": true,
-  "biteEnabled": true,
-  "animalBiteEnabled": true,
-  "animalBiteDamage": 2.0,
-  "animalBiteHunger": 2,
-  "humanBiteHunger": 1,
-  "racialDamageBypassesArmor": true,
-  "biteCooldownSeconds": 10,
-  "dragonFallSpeed": 0.7
-}
-```
-
-## Сборка из исходников
-
-Нужен JDK 25.
+JDK 25 is required.
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-25-openjdk
 ./gradlew build          # build/libs/tailbound-0.1.0.jar
-./gradlew runClient      # запуск dev-клиента
-./gradlew runServer      # запуск dev-сервера (нужен run/eula.txt: eula=true)
+./gradlew runClient      # launch the development client
+./gradlew runServer      # launch the development server (create run/eula.txt with eula=true)
 ```
 
-Модель дракона лежит в `model/dragon.bbmodel` (собрана в Blockbench через MCP), конвертер — `tools/bbmodel_to_geometry.py`, результат — `src/client/resources/assets/tailbound/geometry/dragon.json`.
+The dragon model source is `model/dragon.bbmodel` (built in Blockbench), converted by `tools/bbmodel_to_geometry.py` into `src/client/resources/assets/tailbound/geometry/dragon.json`.
 
-## Структура
+## Project structure
 
 ```
-src/main/java/dev/tailbound/   — виды, данные, сеть, перки, укус, команды, конфиг, миксины
-src/client/java/dev/tailbound/client/ — рендер-слой, текстуры, экран, кейбинды, миксин render state
-src/*/resources/               — fabric.mod.json, lang, датапак урона, геометрия, иконка
-model/dragon.bbmodel           — исходная модель Blockbench
-tools/bbmodel_to_geometry.py   — конвертер модели
-docs/TESTING.md                — чеклист ручной проверки
+src/main/java/dev/tailbound/          species, player data, networking, traits, commands, config, mixins
+src/client/java/dev/tailbound/client/ render layer, textures, screen, keybinds, render-state mixin
+src/*/resources/                      fabric.mod.json, translations, damage datapack, geometry, icon
+model/dragon.bbmodel                  Blockbench model source
+tools/bbmodel_to_geometry.py          model converter
+docs/TESTING.md                       manual testing checklist
 ```
 
+## Credits and AI disclosure
 
-## Авторство и AI-дисклеймер
-
-- Идея, требования к видам/перкам, баланс и тестирование — **KlevVid1**.
-- Код, модель дракона, тексты и документация созданы в паре с AI-агентом **OpenCode (DeepSeek V4.1 Flash)** под управлением автора; модель собрана в Blockbench 5.2.4 через Minecraft-Blockbench-MCP.
-- Сторонние модели, текстуры и звуки не использовались — все ассеты оригинальные.
-- Лицензия: CC0-1.0 (см. `LICENSE`).
+- Idea, species/trait requirements, balance, and testing: **KlevVid1**.
+- Code, dragon model, texts, and documentation were created together with the AI agent **OpenCode (DeepSeek V4.1 Flash)** under the author's direction. The model was built in Blockbench 5.2.4 via Minecraft-Blockbench-MCP.
+- No third-party models, textures, or sounds were used; all assets are original.
+- License: CC0-1.0 (see `LICENSE`).

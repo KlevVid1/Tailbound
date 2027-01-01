@@ -1,81 +1,70 @@
-# Чеклист ручного тестирования Tailbound 0.1.0 (дракон)
+# Tailbound 0.1.0 — Manual Testing Checklist
 
-Тестируй в **отдельной копии инстанса 26.3** с `tailbound-0.1.0.jar` и Fabric API `0.170.0+26.3` (остальные моды можно оставить как в основной сборке — заодно проверим совместимость).
+Test in a **separate copy of the 26.3 instance** with `tailbound-0.1.0.jar` and Fabric API `0.170.0+26.3`. Other mods can stay enabled to check compatibility.
 
-## 1. Загрузка
-- [ ] Игра запускается, в списке модов есть Tailbound 0.1.0, в логе есть строка `Tailbound loaded: dragon first, humans beware of the bite.`
-- [ ] В настройках управления есть категория Tailbound и клавиши `K` (меню) и `G` (укус).
+## 1. Launch
 
-## 2. Вид и внешность
-- [ ] Создай мир (или зайди в существующий): примерно через секунду после входа автоматически открывается экран выбора вида; `Esc` не закрывает его.
-- [ ] Пока вид не выбран: `/tailbound info` показывает «Вид не выбран» (в чате), панель покраски пишет «Сначала выбери и подтверди вид», чипы частей неактивны.
-- [ ] Кликни карточку «Дракон» — справа появляются описание и перки, но кнопка «Выбрать навсегда» ещё не нажата; превью пока показывает текущего персонажа.
-- [ ] Нажми «Выбрать навсегда» → вид `Дракон`, части `horns, snout, tail, wings`, цвета по умолчанию `#8A3B5C, #D9C08B, #E0662B`; превью и модель в мире обновляются (рога, морда, хвост, крылья).
-- [ ] Повторно открой `K`: карточка «Лысый примат» неактивна, написано «Вид зафиксирован: Дракон»; `Esc` теперь закрывает экран.
-- [ ] `/tailbound set human` → ошибка «Вид уже выбран навсегда и не может быть изменён», вид остаётся драконом.
-- [ ] Второй игрок в LAN при первом входе получает собственный экран выбора; его выбор не влияет на твой.
-- [ ] Появляются рога, морда, хвост и крылья поверх твоей модели; свой скин/скин-слои остаются.
-- [ ] Нажми `K` — открывается полноэкранный экран Tailbound: слева список видов (Дракон / Лысый примат и блок «Скоро»), в центре превью персонажа и чипы частей, справа описание вида с перками (`+` зелёные, `−` красные), снизу панель «Покраска» (слоты Чешуя / Рога и кости / Перепонки + палитра из 24 свотчей).
-- [ ] Превью в центре показывает твоего персонажа с текущим видом и аксессуарами.
-- [ ] **Вращение:** зажми ЛКМ на превью и тащи — модель вращается по горизонтали и наклоняется по вертикали; колесо мыши над превью меняет зум.
-- [ ] **Инструмент «Двигать»:** выбери часть чипом (ЛКМ по «Хвост», «Крылья» и т.д.) — у неё на превью видны три стрелки осей X (красная), Y (зелёная), Z (синяя) с подписями. Потяни за каждую стрелку — часть двигается строго по соответствующей оси, в подсказке сверху обновляются x/y/z.
-- [ ] **Инструмент «Размер»:** переключись на вкладку «Размер» в правом верхнем углу превью — вместо стрелок появляются три осевые ручки-квадратика. Потяни за X/Y/Z — меняется масштаб части по этой оси (50%–250%, шаг 5%), проценты показываются в подсказке.
-- [ ] **Свободное перемещение:** зажми ПКМ на превью и тащи — выбранная часть двигается по X/Y; Ctrl+колесо — по глубине (Z).
-- [ ] В мире и на превью смещения и масштабы сохраняются после перезахода и синхронизируются второму игроку.
-- [ ] **Сброс:** ПКМ по чипу части сбрасывает её смещение и масштаб (x/y/z = 0, X/Y/Z = 100%).
-- [ ] Клик по строке «Лысый примат»/«Дракон» слева меняет вид, описание и перки справа обновляются.
-- [ ] Отключи каждый чип части по очереди — часть исчезает с модели (и в превью, и в мире), остальные остаются; у человека чипы неактивны.
-- [ ] В покраске выбери слот (например «Чешуя»), кликни по свотчу — модель и превью перекрашиваются; переключи слот и покрась рога/перепонки.
-- [ ] Проверь точный цвет командой `/tailbound color primary 00FF88` — части перекрашиваются.
-- [ ] Проверь, что текст описания и перков не вылезает за панели при твоём разрешении/масштабе GUI (если вылезает — пришли скриншот).
-- [ ] Включи только уши/хвост (например, выключи snout, wings) — поверх скина остаются только выбранные части; перки дракона при этом сохраняются.
-- [ ] Смена вида после выбора недоступна (см. раздел 2); проверь, что части и цвета при этом менять можно.
-- [ ] Выйди из мира и зайди снова — вид, части и цвета сохранились.
+- [ ] The game starts, Tailbound 0.1.0 appears in the mod list, and the log contains `Tailbound loaded: dragon first, humans beware of the bite.`
+- [ ] The controls menu has a Tailbound category with bindings for `K` (menu) and `G` (interaction).
 
-## 3. Рендер и анимации
-- [ ] Рога/морда следуют за поворотом головы (вверх/вниз/по сторонам).
-- [ ] Хвост и крылья следуют за корпусом при приседе, плавании, езде.
-- [ ] **Псевдофизика хвоста:** при ходьбе/беге хвост плавно покачивается и отстаёт от корпуса; при стрейфе вбок — отклоняется в противоположную сторону; при резком повороте камеры — «догоняет»; при прыжке вверх поджимается вниз, при падении вытягивается вверх; в воде волнообразно двигается активнее; в покое слегка колышется. Сегменты (4 кости) изгибаются по цепочке, кончик запаздывает сильнее.
-- [ ] На земле крылья сложены; при начале падения/полёта они плавно расправляются (за ~0.4–0.5 с, с лёгким перелётом), а после приземления так же плавно складываются, а не щёлкают за один кадр.
-- [ ] В креативе/спектаторе/невидимости рендер не ломается (в невидимости части скрыты).
-- [ ] Проверь с SkinLayers3D, NotEnoughAnimations, EMF/ETF из твоей сборки: части не пропадают, не дёргаются и не ломают скин.
+## 2. Species and appearance
 
-## 4. Перки дракона
-- [ ] **Крылья/медленное падение:** прыгни с высоты 20+ блоков — падение заметно медленнее обычного, но чуть быстрее ванильного Slow Falling; урона нет. Скорость снижения задаётся `dragonFallSpeed` в `config/tailbound.json` (по умолчанию 0.7; поставь 0.5 для почти ванильного Slow Falling или 1.2 для более быстрого спуска).
-- [ ] **Огонь −50%:** зайди в огонь/лаву без брони и в полном незерите с Protection IV — получаемый урон от огня вдвое меньше, броня не отменяет скидку.
-- [ ] **Отбрасывание:** тебя отбрасывает заметно слабее, чем человека (проверь ударом зомби/скелета).
-- [ ] **Скорость −10%** и **ускоренный голод** заметны по сравнению с человеком.
-- [ ] **Мокрый мех:** под дождём или в воде скорость падает ещё на 10% и восстанавливается через ~5 секунд после выхода. У человека этого штрафа нет.
-- [ ] `/tailbound reload` после выключения `perksEnabled` в `config/tailbound.json` — перки отключаются, аксессуары остаются.
+- [ ] Create a world (or join an existing one): about a second after entering, the species selection screen opens automatically; `Esc` does not close it.
+- [ ] Before choosing: `/tailbound info` reports that no species is selected, the paint bar is disabled, and part chips are inactive.
+- [ ] Click a species card: its description and traits appear on the right, but nothing is confirmed until **Choose permanently** is pressed.
+- [ ] Press **Choose permanently**: the species and its default parts and colors are applied, and the preview and in-world model update.
+- [ ] Open `K` again: locked species cards are unavailable and the current species is marked as locked. `Esc` now closes the screen.
+- [ ] `/tailbound set <other species>` is rejected and the species does not change.
+- [ ] In LAN, a second player gets their own selection screen and their choice does not affect yours.
+- [ ] Species accessories render over the player model without hiding the vanilla skin or skin layers.
+- [ ] The Tailbound screen shows species cards, live preview, part chips, description/trait panel, paint slots, and the 24-color palette.
+- [ ] **Preview rotation:** LMB + drag rotates horizontally and tilts vertically; the mouse wheel changes zoom.
+- [ ] **Move tool:** select each part and drag each axis arrow; the part moves only along that axis and the x/y/z hint updates.
+- [ ] **Scale tool:** drag each axis handle; scale changes from 50% to 250% in 5% steps and the percentage hint updates.
+- [ ] **Free move:** RMB + drag moves the selected part in X/Y; Ctrl + wheel moves it along Z.
+- [ ] **Reset:** RMB on a part chip restores its default offset and scale.
+- [ ] Toggle each part chip off and on: only that part disappears or returns, in both the preview and the world. Part chips are inactive for the human species.
+- [ ] Paint each slot with palette swatches and with `/tailbound color`, and verify the model updates.
+- [ ] At your GUI scale/resolution, no text overflows the description or trait panel.
+- [ ] Offsets, scales, parts, and colors survive leaving and rejoining a world and sync to a second player.
+- [ ] Traits described in-game match expected behavior for the selected species; appearance settings do not change the species or its traits.
 
-## 5. Лысый примат и укус
-- [ ] Будучи человеком, открой торговлю с жителем — цена первого слота на ~10% выше ванильной (наценка `max(1, round(цена * 0.10))` эмеральда).
-- [ ] Смени вид на дракона, подойди к игроку-человеку вплотную (2–3 блока), посмотри на него и нажми `G` — у цели снимается ровно **0.5 сердца**.
-- [ ] Повтори укус по человеку в полном незерите с Protection IV — всё равно 0.5 сердца.
-- [ ] Повтори укус по человеку с эффектом Resistance II — всё равно 0.5 сердца.
-- [ ] Укус по креативному/спектатору игроку не проходит; укус по другому фурри — сообщение «нет подходящего лысого примата».
-- [ ] Сразу после укуса нажми `G` ещё раз — приходит сообщение о кулдауне.
-- [ ] Человек нажимает `G` — ничего не происходит.
-- [ ] `biteEnabled=false` + `/tailbound reload` — укус не работает.
-- [ ] **Хищник → животное:** будучи драконом, посмотри на корову/свинью/курицу (2–3 блока) и нажми `G` — животное получает урон (2 HP), у тебя восстанавливается голод (+2 пункта), приходит сообщение «Ты цапнул … и подкрепился».
-- [ ] Повторный `G` сразу — сообщение о кулдауне (10 с); кулдаун общий и для животных, и для людей.
-- [ ] **Хищник → человек:** укус человека даёт +1 голода (меньше, чем от животного), сообщение «Полсердца сквозь броню, +1 голода».
-- [ ] Будучи человеком, `G` по животному не работает (человек не хищник).
-- [ ] Голод при укусе не превышает максимум (20) и восстанавливается, только если ты голоден.
+## 3. Rendering and animation
 
-## 6. LAN / мультиплеер
-- [ ] Открой мир для сети (или `e4mc`), зайди вторым клиентом с тем же модом.
-- [ ] Второй игрок видит твои рога/хвост/крылья и их цвета; смена вида/частей/цветов видна второму игроку без перезахода.
-- [ ] Укус работает в LAN: урон и сообщения приходят обоим.
-- [ ] Перезайди вторым клиентом — синхронизация вида восстанавливается.
+- [ ] Head accessories follow head pitch and yaw; body accessories follow the body while sneaking, swimming, or riding.
+- [ ] Animated parts move smoothly and respond to movement, turning, jumping, falling, and water without snapping between poses.
+- [ ] Accessories remain stable in creative mode, spectator mode, and invisibility (hidden while invisible).
+- [ ] With SkinLayers3D, NotEnoughAnimations, EMF/ETF, and similar mods enabled, parts do not disappear, jitter, or break the skin.
 
-## 7. Конфиг и краевые случаи
-- [ ] Удали `config/tailbound.json` — при запуске создаётся заново со значениями по умолчанию.
-- [ ] `/tailbound color primary zzz` — понятная ошибка, цвет не меняется.
-- [ ] `/tailbound set unicorn` — «Неизвестный вид».
-- [ ] `/tailbound part wings true` у человека — отказ «Этой части нет у твоего вида».
+## 4. Gameplay traits
 
-## Что писать в багрепорте
-- Пункт чеклиста, что ожидал / что получилось.
-- Строки из `logs/latest.log` со словами `tailbound`, `Mixin`, `Exception`, `ERROR`.
-- Скриншот (F2 или окно), если проблема визуальная.
+- [ ] For each species, compare its in-game trait list with observed behavior in normal play, including relevant edge cases.
+- [ ] Trait effects match their in-game descriptions when armor, enchantments, status effects, or other modifiers are involved.
+- [ ] Setting the traits toggle to `false` in `config/tailbound.json` and running `/tailbound reload` disables racial gameplay effects while keeping accessories and appearance.
+
+## 5. Species interaction
+
+- [ ] The `G` interaction works only when its requirements are met and respects its cooldown.
+- [ ] It has no effect for a species without an interaction, and it cannot target invalid entities or players.
+- [ ] Disabling the interaction in the config and running `/tailbound reload` prevents it from working.
+- [ ] Messages about cooldowns, targets, and results are clear and localized.
+
+## 6. LAN / multiplayer
+
+- [ ] Open the world to LAN (or use `e4mc`) and join with a second client with the same mod.
+- [ ] The second player sees your species, parts, colors, offsets, and scales; later changes sync without rejoining.
+- [ ] Species interaction results and messages are delivered to both players.
+- [ ] Rejoining restores species and appearance synchronization.
+
+## 7. Config and edge cases
+
+- [ ] Delete `config/tailbound.json`: it is recreated with default values on launch.
+- [ ] Invalid command arguments produce clear errors and do not change data.
+- [ ] An unknown species name is rejected by `/tailbound set`.
+- [ ] Setting a part that the current species does not have is rejected.
+
+## What to include in a bug report
+
+- The checklist item, expected behavior, and actual behavior.
+- Lines from `logs/latest.log` containing `tailbound`, `Mixin`, `Exception`, or `ERROR`.
+- A screenshot (F2 or window capture) for visual issues.

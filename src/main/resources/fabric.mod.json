@@ -3,7 +3,7 @@
 	"id": "tailbound",
 	"version": "${version}",
 	"name": "Tailbound",
-	"description": "Furry species for Minecraft: blocky dragon horns, tail, wings and snout, dragon perks, and a very serious bald ape situation.",
+	"description": "Playable furry species for Minecraft with blocky accessories, an in-game appearance editor, and species-specific gameplay traits.",
 	"authors": [
 		"Klevvid"
 	],
