@@ -13,7 +13,8 @@ import net.minecraft.network.codec.StreamCodec;
  */
 public record PartOffsets(int horns, int snout, int tail, int wings) {
 	public static final int LIMIT = 20;
-	public static final PartOffsets ZERO = new PartOffsets(0, 0, 0, 0);
+	/** Each axis is packed as (value + 32), so zero offset is NOT the raw integer 0. */
+	public static final PartOffsets ZERO = new PartOffsets(pack(0, 0, 0), pack(0, 0, 0), pack(0, 0, 0), pack(0, 0, 0));
 
 	public static final Codec<PartOffsets> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.INT.fieldOf("horns").forGetter(PartOffsets::horns),
@@ -35,7 +36,9 @@ public record PartOffsets(int horns, int snout, int tail, int wings) {
 	}
 
 	private static int axis(int packed, int axis) {
-		return ((packed >> (axis * 6)) & 0x3F) - 32;
+		int v = ((packed >> (axis * 6)) & 0x3F) - 32;
+		// values outside the legal range are corrupt/legacy zero-packed data -> treat as 0
+		return (v < -LIMIT || v > LIMIT) ? 0 : v;
 	}
 
 	private int packed(int partIndex) {

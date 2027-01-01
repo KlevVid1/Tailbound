@@ -3,7 +3,6 @@ package dev.tailbound.client.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.tailbound.PlayerFurData;
 import dev.tailbound.Species;
-import dev.tailbound.Tailbound;
 import dev.tailbound.net.FurUpdatePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -52,6 +51,8 @@ public class FurScreen extends Screen {
 	// preview camera + part dragging
 	private static final int TOOL_MOVE = 0;
 	private static final int TOOL_SCALE = 1;
+	/** Vertical offset of the preview model inside the preview box (shared by renderer and gizmo projection). */
+	private static final float PREVIEW_Y_OFFSET = 0.30F;
 
 	private float previewYaw = 24.0F;
 	private float previewPitch = 6.0F;
@@ -172,7 +173,7 @@ public class FurScreen extends Screen {
 
 	private static int previewBaseScale(Layout l) {
 		int[] r = previewRect(l);
-		return Math.max(24, (int) (r[3] * 0.40F));
+		return Math.max(24, (int) (r[3] * 0.34F));
 	}
 
 	/** Currently selected (and enabled) part; falls back to the first enabled one. */
@@ -223,7 +224,7 @@ public class FurScreen extends Screen {
 		float bx = modelX / 16.0F;
 		float by = (24.0F - modelYDown) / 16.0F;
 		float bz = modelZ / 16.0F;
-		float centerY = 0.9F + 0.0625F;
+		float centerY = 0.9F + PREVIEW_Y_OFFSET;
 		float qx = bx;
 		float qy = by - centerY;
 		float qz = bz;
@@ -247,7 +248,7 @@ public class FurScreen extends Screen {
 		float[] a = anchorModel(part, draft);
 		float[] p0 = projectModelPoint(l, a[0], a[1], a[2]);
 		float scale = previewBaseScale(l) * previewZoom;
-		float len = tool == TOOL_MOVE ? 38.0F : 34.0F;
+		float len = tool == TOOL_MOVE ? 34.0F : 30.0F;
 		float[][] axes = {{1.0F, 0.0F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}};
 		float[][] fallback = {{1.0F, 0.0F}, {0.0F, 1.0F}, {0.62F, 0.78F}};
 		int[] colors = {0xFFE05A5A, 0xFF5AD67A, 0xFF5A8CE0};
@@ -331,7 +332,6 @@ public class FurScreen extends Screen {
 		double mx = event.x();
 		double my = event.y();
 		int button = event.button();
-		Tailbound.LOGGER.info("FurScreen click at ({}, {}) button={} gui={}x{}", mx, my, button, this.width, this.height);
 		Layout l = layout();
 		Species actual = actualSpecies();
 
@@ -786,7 +786,7 @@ public class FurScreen extends Screen {
 			living.scale = 1.0F;
 		}
 		float scale = previewBaseScale(layout()) * previewZoom;
-		Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + 0.0625F, 0.0F);
+		Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + PREVIEW_Y_OFFSET, 0.0F);
 		Quaternionf rotZ = new Quaternionf().rotateZ((float) Math.PI);
 		Quaternionf rotX = new Quaternionf().rotateX(previewPitch * 0.017453292F);
 		g.entity(state, scale, translation, rotZ, rotX, x0, y0, x1, y1);
