@@ -167,15 +167,13 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 			sweep = wing[1];
 		}
 		double[][] tail = TailPhysics.angles(state.id, speciesId, state, extras);
-		String visorFace = extras.angry() ? "visor_face_angry" : "visor_face_normal";
 
 		for (Map.Entry<String, ModelPart> e : groups.entrySet()) {
 			String id = e.getKey();
 			ModelPart part = e.getValue();
 			Species.Part sp = partOf(id);
-			boolean expressionMatches = !id.startsWith("visor_face_") || id.equals(visorFace);
 			boolean visible = sp != null && speciesId.equals(data.species()) && species.hasPart(sp)
-					&& data.hasPart(sp) && expressionMatches;
+					&& data.hasPart(sp);
 			part.visible = visible;
 			if (!visible) {
 				continue;

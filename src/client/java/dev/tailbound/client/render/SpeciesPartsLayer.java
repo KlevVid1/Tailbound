@@ -111,7 +111,7 @@ public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerMode
 				pose.scale(data.scales().factor(Species.Part.VISOR, 0),
 						data.scales().factor(Species.Part.VISOR, 1),
 						data.scales().factor(Species.Part.VISOR, 2));
-				submitTriangles(pose, collector, group, light, overlay, data, extras.angry());
+				submitTriangles(pose, collector, group, light, overlay, data);
 				pose.popPose();
 			}
 			pose.popPose();
@@ -136,7 +136,7 @@ public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerMode
 							data.scales().factor(Species.Part.TAIL, 1),
 							data.scales().factor(Species.Part.TAIL, 2));
 				}
-				submitTriangles(pose, collector, group, light, overlay, data, extras.angry());
+				submitTriangles(pose, collector, group, light, overlay, data);
 				idx++;
 			}
 			pose.popPose();
@@ -145,7 +145,7 @@ public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerMode
 
 	private static void submitTriangles(PoseStack pose, SubmitNodeCollector collector,
 	                                    ProtogenMeshGeometry.Group group, int light, int overlay,
-	                                    PlayerFurData data, boolean angry) {
+	                                    PlayerFurData data) {
 		for (Map.Entry<String, List<ProtogenMeshGeometry.Tri>> entry : group.byZone().entrySet()) {
 			ProtogenTextures.Zone zone = ProtogenTextures.Zone.byName(entry.getKey());
 			int tint = switch (zone) {
@@ -153,12 +153,18 @@ public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerMode
 				case LIGHT -> data.secondary();
 				case PLATE -> data.accent();
 				case GLOW -> data.glow();
-				case FACE, SIDES -> 0xFFFFFF;
+				// Painted visor: LED pixels are tinted by the glow slot.
+				case FACE, SIDES -> data.glow();
 			};
-			RenderType renderType = ProtogenTextures.renderType(zone, tint, angry);
 			List<ProtogenMeshGeometry.Tri> tris = entry.getValue();
-			collector.submitCustomGeometry(pose, renderType, (poseLast, consumer) ->
+			RenderType base = ProtogenTextures.renderType(zone, tint, false);
+			collector.submitCustomGeometry(pose, base, (poseLast, consumer) ->
 					emitTriangles(consumer, poseLast, tris, light, overlay));
+			if (zone == ProtogenTextures.Zone.FACE || zone == ProtogenTextures.Zone.SIDES) {
+				RenderType lights = ProtogenTextures.renderType(zone, tint, true);
+				collector.submitCustomGeometry(pose, lights, (poseLast, consumer) ->
+						emitTriangles(consumer, poseLast, tris, light, overlay));
+			}
 		}
 	}
 

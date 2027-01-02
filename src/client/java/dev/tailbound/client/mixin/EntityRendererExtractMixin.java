@@ -24,7 +24,7 @@ public abstract class EntityRendererExtractMixin {
 			Vec3 v = player.getDeltaMovement();
 			((FabricRenderState) state).setData(ClientRenderData.KEY,
 					new ClientRenderData.FurExtras(data, !player.onGround(), player.isInWaterOrRain(),
-							ClientRenderData.isAngry(player), v.x, v.y, v.z));
+							v.x, v.y, v.z));
 		}
 	}
 }
