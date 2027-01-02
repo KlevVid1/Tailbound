@@ -32,12 +32,13 @@ public final class TailPhysics {
 			new double[]{1.0, 0.75, 0.75, 0.80},
 			0.85);
 
-	// Heavier, fluffier tail: slower springs and a bit more lag towards the tip.
+	// Heavier, fluffier tail: slower springs, well damped, small joint angles so
+	// the imported segments stay joined at the pivots.
 	private static final Params PROTOGEN = new Params(
-			new double[]{26.0, 20.0, 15.0, 11.0},
-			0.23,
+			new double[]{22.0, 17.0, 13.0, 9.0},
+			0.34,
 			new double[]{1.0, 0.72, 0.72, 0.78},
-			0.80);
+			0.38);
 
 	private static final Map<String, State> STATES = new HashMap<>();
 
