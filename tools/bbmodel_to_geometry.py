@@ -9,6 +9,7 @@ Tailbound/vanilla ModelPart space: +Y down, model faces -Z, cube coords are
 relative to the owning group's pivot.
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -135,7 +136,9 @@ def convert(species: str, cfg: dict) -> None:
     out = {"groups": []}
     for g in data["groups"]:
         name = g["name"]
-        parent = cfg["attach"][name]
+        parent = cfg["attach"].get(name)
+        if parent is None and (name.startswith("visor_panel_") or name == "visor_front_screen"):
+            parent = "head"  # Blender-exported rotated visor panels hang on the head
         pv = cfg["bones"][parent]
         origin = g["origin"]
         pivot = [origin[0] - pv[0], -(origin[1] - pv[1]), origin[2] - pv[2]]
@@ -155,12 +158,18 @@ def convert(species: str, cfg: dict) -> None:
                 "to": [tx - ox, oy - fy, tz - oz],
             })
 
-        out["groups"].append({
+        entry = {
             "id": name,
             "attach": parent,
             "pivot": pivot,
             "cubes": cubes,
-        })
+        }
+        rot = g.get("rotation") or [0, 0, 0]
+        if any(abs(v) > 1e-9 for v in rot):
+            # Blockbench (Y-up) -> vanilla (Y-down) is a reflection, so the
+            # converted Euler ZYX angles are (-rx, ry, -rz).
+            entry["rotation"] = [-math.radians(rot[0]), math.radians(rot[1]), -math.radians(rot[2])]
+        out["groups"].append(entry)
 
     dst = cfg["dst"]
     dst.parent.mkdir(parents=True, exist_ok=True)

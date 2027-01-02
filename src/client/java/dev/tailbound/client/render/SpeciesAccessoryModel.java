@@ -33,6 +33,7 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 	private final ModelPart body;
 	private final Map<String, ModelPart> groups = new LinkedHashMap<>();
 	private final Map<String, float[]> pivots = new LinkedHashMap<>();
+	private final Map<String, float[]> rotations = new LinkedHashMap<>();
 	private final boolean hasWings;
 	private final boolean hasEars;
 
@@ -48,13 +49,17 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 		this.body = built.body;
 		this.groups.putAll(built.groups);
 		this.pivots.putAll(built.pivots);
+		this.rotations.putAll(built.rotations);
 		this.hasWings = built.groups.keySet().stream().anyMatch(id -> id.startsWith("wing_"));
 		this.hasEars = built.groups.keySet().stream().anyMatch(id -> id.equals("ears") || id.startsWith("ear_"));
 	}
 
 	private record Built(ModelPart root, ModelPart head, ModelPart body,
-	                    Map<String, ModelPart> groups, Map<String, float[]> pivots) {
+	                    Map<String, ModelPart> groups, Map<String, float[]> pivots,
+	                    Map<String, float[]> rotations) {
 	}
+
+	private static final float[] NO_ROTATION = {0.0F, 0.0F, 0.0F};
 
 	private static Built build(String speciesId, String material) {
 		MeshDefinition mesh = new MeshDefinition();
@@ -62,6 +67,7 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 		PartDefinition headDef = root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
 		PartDefinition bodyDef = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO);
 		Map<String, PartDefinition> defs = new LinkedHashMap<>();
+		Map<String, float[]> rotations = new LinkedHashMap<>();
 
 		for (SpeciesPartsModel.Group g : SpeciesPartsModel.groups(speciesId).values()) {
 			CubeListBuilder builder = CubeListBuilder.create().texOffs(0, 0);
@@ -88,7 +94,12 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 			if (target == null) {
 				target = bodyDef; // fallback, should not happen
 			}
-			defs.put(g.id, target.addOrReplaceChild(g.id, builder, PartPose.offset(px, py, pz)));
+			float rx = axis(g.rotation, 0);
+			float ry = axis(g.rotation, 1);
+			float rz = axis(g.rotation, 2);
+			rotations.put(g.id, new float[]{rx, ry, rz});
+			defs.put(g.id, target.addOrReplaceChild(g.id, builder,
+					PartPose.offsetAndRotation(px, py, pz, rx, ry, rz)));
 		}
 
 		ModelPart rootPart = mesh.getRoot().bake(64, 64);
@@ -108,7 +119,7 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 			groups.put(g.id, parent != null ? parent.getChild(g.id) : body);
 			pivots.put(g.id, new float[]{axis(g.pivot, 0), axis(g.pivot, 1), axis(g.pivot, 2)});
 		}
-		return new Built(rootPart, head, body, groups, pivots);
+		return new Built(rootPart, head, body, groups, pivots, rotations);
 	}
 
 	private static float axis(float[] pivot, int i) {
@@ -187,9 +198,10 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 				part.yScale = data.scales().factor(sp, 1);
 				part.zScale = data.scales().factor(sp, 2);
 			}
-			part.xRot = 0.0F;
-			part.yRot = 0.0F;
-			part.zRot = 0.0F;
+			float[] base = rotations.getOrDefault(id, NO_ROTATION);
+			part.xRot = base[0];
+			part.yRot = base[1];
+			part.zRot = base[2];
 
 			if (id.startsWith("tail_")) {
 				int idx = tailIndex(id);
@@ -203,12 +215,12 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 				part.yRot = sweep * Mth.DEG_TO_RAD;
 			} else if (hasEars && "ears".equals(id)) {
 				// subtle idle twitch + ears pinned back slightly while sneaking
-				part.zRot = (float) Math.sin(age * 0.16) * 0.035F + (state.isCrouching ? 0.06F : 0.0F);
+				part.zRot = base[2] + (float) Math.sin(age * 0.16) * 0.035F + (state.isCrouching ? 0.06F : 0.0F);
 			} else if ("ear_left".equals(id)) {
 				// protogen: each ear twitches on its own phase and pins back while sneaking
-				part.zRot = (float) Math.sin(age * 0.15 + 0.4) * 0.035F + (state.isCrouching ? 0.05F : 0.0F);
+				part.zRot = base[2] + (float) Math.sin(age * 0.15 + 0.4) * 0.035F + (state.isCrouching ? 0.05F : 0.0F);
 			} else if ("ear_right".equals(id)) {
-				part.zRot = -(float) Math.sin(age * 0.17 + 1.7) * 0.035F - (state.isCrouching ? 0.05F : 0.0F);
+				part.zRot = base[2] - (float) Math.sin(age * 0.17 + 1.7) * 0.035F - (state.isCrouching ? 0.05F : 0.0F);
 			}
 		}
 	}

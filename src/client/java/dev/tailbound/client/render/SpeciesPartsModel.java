@@ -29,6 +29,8 @@ public final class SpeciesPartsModel {
 		public String id;
 		public String attach;
 		public float[] pivot;
+		/** Optional base rotation (vanilla Euler ZYX, radians); null means unrotated. */
+		public float[] rotation;
 		public List<Cube> cubes = new ArrayList<>();
 	}
 
