@@ -10,7 +10,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -29,6 +31,9 @@ public final class PerkHandler {
 	/** Ticks of remaining wetness per player (so the slowdown lingers after leaving water/rain). */
 	private static final Map<UUID, Integer> WET_TICKS = new HashMap<>();
 	private static final int WET_DURATION = 100;
+
+	/** Players currently carrying the fox's own infinite night-vision effect (for clean removal). */
+	private static final Set<UUID> FOX_NIGHT_VISION = new HashSet<>();
 
 	private PerkHandler() {
 	}
@@ -53,7 +58,7 @@ public final class PerkHandler {
 		updateModifier(player, Attributes.KNOCKBACK_RESISTANCE, DRAGON_KNOCKBACK, dragon,
 				0.5, AttributeModifier.Operation.ADD_VALUE);
 
-		// Fox: fast, nimble and fragile; night vision is refreshed every tick.
+		// Fox: fast, nimble and fragile; night vision is a single infinite ambient effect.
 		updateModifier(player, Attributes.MOVEMENT_SPEED, FOX_SPEED, fox,
 				0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		updateModifier(player, Attributes.MAX_HEALTH, FOX_HEALTH, fox,
@@ -62,12 +67,10 @@ public final class PerkHandler {
 				1.5, AttributeModifier.Operation.ADD_VALUE);
 		updateModifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, FOX_FALL_DAMAGE, fox,
 				-0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		if (fox) {
-			if (player.getHealth() > player.getMaxHealth()) {
-				player.setHealth(player.getMaxHealth());
-			}
-			player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 10, 0, true, false, false));
+		if (fox && player.getHealth() > player.getMaxHealth()) {
+			player.setHealth(player.getMaxHealth());
 		}
+		applyFoxNightVision(player, fox);
 
 		if (dragon) {
 			// Wings: slow falling while airborne (not while gliding with an elytra, not in vehicles).
@@ -96,6 +99,37 @@ public final class PerkHandler {
 		}
 		updateModifier(player, Attributes.MOVEMENT_SPEED, WET_FUR, wet > 0 && furry && cfg.wetFurEnabled,
 				-0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	}
+
+	/**
+	 * Fox night vision: one infinite, ambient, hidden effect instead of a short effect
+	 * refreshed every tick. Reapplying a 10-tick effect each tick caused visible flicker.
+	 * The effect is only added/removed on state changes, so no per-tick packets are sent.
+	 */
+	private static void applyFoxNightVision(ServerPlayer player, boolean active) {
+		UUID uuid = player.getUUID();
+		MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
+		if (!active) {
+			if (FOX_NIGHT_VISION.remove(uuid) && isFoxEffect(current)) {
+				player.removeEffect(MobEffects.NIGHT_VISION);
+			}
+			return;
+		}
+		if (current == null || (isFoxEffect(current) && !current.isInfiniteDuration())) {
+			player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,
+					MobEffectInstance.INFINITE_DURATION, 0, true, false, false));
+			FOX_NIGHT_VISION.add(uuid);
+		} else if (isFoxEffect(current)) {
+			// Already infinite (ours) - leave it alone, do not re-add or send packets.
+			FOX_NIGHT_VISION.add(uuid);
+		}
+		// If the player has their own visible/finite night vision, leave it untouched;
+		// the fox's infinite effect is added once it expires.
+	}
+
+	/** Our ambient, hidden, level-0 night vision (also matches the old short leftover from 0.2.0 builds). */
+	private static boolean isFoxEffect(MobEffectInstance effect) {
+		return effect != null && effect.isAmbient() && !effect.isVisible() && effect.getAmplifier() == 0;
 	}
 
 	private static void updateModifier(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
