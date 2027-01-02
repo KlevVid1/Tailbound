@@ -25,7 +25,7 @@ import java.util.Map;
 public final class ProtogenTextures {
 
 	public enum Zone {
-		FUR(0), LIGHT(1), PLATE(2), GLOW(3), FACE(4);
+		FUR(0), LIGHT(1), PLATE(2), GLOW(3), FACE(4), SIDES(5);
 
 		public final int id;
 
@@ -39,6 +39,7 @@ public final class ProtogenTextures {
 				case "plate" -> PLATE;
 				case "glow" -> GLOW;
 				case "face" -> FACE;
+				case "sides" -> SIDES;
 				default -> FUR;
 			};
 		}
@@ -53,7 +54,8 @@ public final class ProtogenTextures {
 	}
 
 	public static RenderType renderType(Zone zone, int rgb, boolean angry) {
-		String key = zone.name() + "_" + String.format("%06x", rgb & 0xFFFFFF) + (angry ? "_angry" : "");
+		String key = zone.name() + "_" + String.format("%06x", rgb & 0xFFFFFF)
+				+ (zone == Zone.FACE && angry ? "_angry" : "");
 		return CACHE.computeIfAbsent(key, k -> create(zone, rgb & 0xFFFFFF, angry));
 	}
 
@@ -62,14 +64,20 @@ public final class ProtogenTextures {
 		if (baseAtlas == null || zoneMask == null) {
 			return SpeciesTextures.renderType("fur", rgb);
 		}
-		String key = zone.name().toLowerCase() + "_" + String.format("%06x", rgb) + (angry ? "_angry" : "");
+		String key = zone.name().toLowerCase() + "_" + String.format("%06x", rgb)
+				+ (zone == Zone.FACE && angry ? "_angry" : "");
 		Identifier id = Tailbound.id("dynamic/protogen_" + key);
 		NativeImage image;
 		RenderType type;
 		if (zone == Zone.FACE) {
-			NativeImage src = loadImage(angry ? "protogen_face_angry.png" : "protogen_face.png");
+			NativeImage src = loadImage(angry ? "protogen_visor_angry.png" : "protogen_visor.png");
 			image = src != null ? src : copyGray(baseAtlas);
 			type = RenderTypes.entityTranslucentEmissive(id);
+		} else if (zone == Zone.SIDES) {
+			// Sides share the single 128x128 visor texture (own cells), untinted.
+			NativeImage src = loadImage("protogen_visor.png");
+			image = src != null ? src : copyGray(baseAtlas);
+			type = RenderTypes.entityCutout(id);
 		} else {
 			image = tintZone(zone, rgb);
 			type = RenderTypes.entityCutout(id);

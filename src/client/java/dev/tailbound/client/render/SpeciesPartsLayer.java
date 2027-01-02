@@ -153,7 +153,7 @@ public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerMode
 				case LIGHT -> data.secondary();
 				case PLATE -> data.accent();
 				case GLOW -> data.glow();
-				case FACE -> 0xFFFFFF;
+				case FACE, SIDES -> 0xFFFFFF;
 			};
 			RenderType renderType = ProtogenTextures.renderType(zone, tint, angry);
 			List<ProtogenMeshGeometry.Tri> tris = entry.getValue();
