@@ -175,7 +175,9 @@ public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		int lu = light & 0xFFFF;
 		int lv = (light >> 16) & 0xFFFF;
 		for (ProtogenMeshGeometry.Tri tri : tris) {
-			for (int i = 0; i < 3; i++) {
+			// glTF triangles came in with the opposite winding in model space;
+			// emit them reversed so backface culling keeps the outside faces.
+			for (int i = 2; i >= 0; i--) {
 				float[] v = tri.v[i];
 				float[] uv = tri.uv[i];
 				consumer.addVertex(pose, v[0] / 16.0F, v[1] / 16.0F, v[2] / 16.0F);
