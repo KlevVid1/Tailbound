@@ -34,7 +34,6 @@ public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerMode
 
 	public SpeciesPartsLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
-		PlayerModel parentModel = getParentModel();
 		for (Species species : Species.values()) {
 			List<String> materials = MATERIALS.get(species.id());
 			if (materials == null) {
@@ -42,7 +41,7 @@ public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			}
 			Map<String, SpeciesAccessoryModel> byMaterial = new LinkedHashMap<>();
 			for (String material : materials) {
-				byMaterial.put(material, new SpeciesAccessoryModel(parentModel, species.id(), material));
+				byMaterial.put(material, new SpeciesAccessoryModel(species.id(), material));
 			}
 			models.put(species.id(), byMaterial);
 		}

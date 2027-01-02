@@ -9,11 +9,11 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 
+import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -21,12 +21,17 @@ import java.util.Map;
  * One species accessory model for a single material (e.g. scale / horn / membrane
  * for the dragon, fur / cream / tip for the fox). Rendered through the same
  * render-state pipeline as vanilla layers (CapeLayer / Deadmau5EarsLayer):
- * SubmitNodeCollector#submitModel calls setupAnim, which copies the head/body
- * pose from the parent PlayerModel and animates wings, ears and the 4-joint
- * physics-driven tail chain.
+ * SubmitNodeCollector#submitModel calls setupAnim at draw time with this
+ * entity's own render state. The head/body pose is derived from that state
+ * exactly like HumanoidModel does (never from the shared PlayerModel, which
+ * would hold another player's pose by then), and wings, ears and the 4-joint
+ * physics-driven tail chain are animated on top.
  */
 public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
-	private final PlayerModel parent;
+	/** Optional FirstPerson-mod state flags (mixins add these methods at runtime). */
+	private static final Method IS_CAMERA_ENTITY = findStateMethod("isCameraEntity");
+	private static final Method HIDE_BODY = findStateMethod("hideBody");
+
 	private final String speciesId;
 	private final ModelPart head;
 	private final ModelPart body;
@@ -36,13 +41,12 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 	private final boolean hasWings;
 	private final boolean hasEars;
 
-	public SpeciesAccessoryModel(PlayerModel parent, String speciesId, String material) {
-		this(parent, speciesId, build(speciesId, material));
+	public SpeciesAccessoryModel(String speciesId, String material) {
+		this(speciesId, build(speciesId, material));
 	}
 
-	private SpeciesAccessoryModel(PlayerModel parent, String speciesId, Built built) {
+	private SpeciesAccessoryModel(String speciesId, Built built) {
 		super(built.root, RenderTypes::entityCutout);
-		this.parent = parent;
 		this.speciesId = speciesId;
 		this.head = built.head;
 		this.body = built.body;
@@ -150,8 +154,9 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 
 	@Override
 	public void setupAnim(AvatarRenderState state) {
-		copyPose(head, parent.head);
-		copyPose(body, parent.body);
+		// Reset all parts to their baked pose first (Model.setupAnim does this in vanilla).
+		super.setupAnim(state);
+		applyBodyPose(state);
 
 		ClientRenderData.FurExtras extras = ((FabricRenderState) state)
 				.getDataOrDefault(ClientRenderData.KEY, ClientRenderData.FurExtras.EMPTY);
@@ -217,16 +222,64 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 		}
 	}
 
-	private static void copyPose(ModelPart to, ModelPart from) {
-		to.visible = true;
-		to.x = from.x;
-		to.y = from.y;
-		to.z = from.z;
-		to.xRot = from.xRot;
-		to.yRot = from.yRot;
-		to.zRot = from.zRot;
-		to.xScale = from.xScale;
-		to.yScale = from.yScale;
-		to.zScale = from.zScale;
+	/**
+	 * Head and body transforms from this entity's own render state, mirroring
+	 * HumanoidModel#setupAnim (head pitch/yaw, crouch offsets, swimming head tilt).
+	 */
+	private void applyBodyPose(AvatarRenderState state) {
+		float headX = state.xRot * Mth.DEG_TO_RAD;
+		float headY = state.yRot * Mth.DEG_TO_RAD;
+		if (state.isFallFlying) {
+			headX = -0.7853982F; // -PI/4 while elytra flying
+		} else if (state.swimAmount > 0.0F) {
+			headX = Mth.rotLerpRad(state.swimAmount, headX, -0.7853982F);
+		}
+		head.x = 0.0F;
+		head.y = state.isCrouching ? 4.2F : 0.0F;
+		head.z = 0.0F;
+		head.xRot = headX;
+		head.yRot = headY;
+		head.zRot = 0.0F;
+		head.xScale = 1.0F;
+		head.yScale = 1.0F;
+		head.zScale = 1.0F;
+
+		body.x = 0.0F;
+		body.y = state.isCrouching ? 3.2F : 0.0F;
+		body.z = 0.0F;
+		body.xRot = state.isCrouching ? 0.5F : 0.0F;
+		body.yRot = 0.0F;
+		body.zRot = 0.0F;
+		body.xScale = 1.0F;
+		body.yScale = 1.0F;
+		body.zScale = 1.0F;
+
+		// FirstPerson mod: while it renders the camera entity in first person the
+		// vanilla head is hidden, so hide head accessories too (they would sit
+		// right in front of the camera). Its "hide body" flag (swimming) hides
+		// body-attached parts as well.
+		boolean cameraEntity = invokeStateFlag(IS_CAMERA_ENTITY, state);
+		boolean hideBody = invokeStateFlag(HIDE_BODY, state);
+		head.visible = !cameraEntity;
+		body.visible = !hideBody;
+	}
+
+	private static Method findStateMethod(String name) {
+		try {
+			return AvatarRenderState.class.getMethod(name);
+		} catch (ReflectiveOperationException e) {
+			return null;
+		}
+	}
+
+	private static boolean invokeStateFlag(Method method, AvatarRenderState state) {
+		if (method == null) {
+			return false;
+		}
+		try {
+			return (Boolean) method.invoke(state);
+		} catch (ReflectiveOperationException e) {
+			return false;
+		}
 	}
 }
