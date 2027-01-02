@@ -19,7 +19,8 @@ import java.util.Map;
 
 /**
  * One species accessory model for a single material (e.g. scale / horn / membrane
- * for the dragon, fur / cream / tip for the fox). Rendered through the same
+ * for the dragon, fur / cream / tip for the fox, fur / light / plate / screen / glow
+ * for the protogen). Rendered through the same
  * render-state pipeline as vanilla layers (CapeLayer / Deadmau5EarsLayer):
  * SubmitNodeCollector#submitModel calls setupAnim, which copies the head/body
  * pose from the parent PlayerModel and animates wings, ears and the 4-joint
@@ -48,7 +49,7 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 		this.groups.putAll(built.groups);
 		this.pivots.putAll(built.pivots);
 		this.hasWings = built.groups.keySet().stream().anyMatch(id -> id.startsWith("wing_"));
-		this.hasEars = built.groups.containsKey("ears");
+		this.hasEars = built.groups.keySet().stream().anyMatch(id -> id.equals("ears") || id.startsWith("ear_"));
 	}
 
 	private record Built(ModelPart root, ModelPart head, ModelPart body,
@@ -118,11 +119,15 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 		if (groupId.startsWith("tail")) {
 			return Species.Part.TAIL;
 		}
+		if (groupId.startsWith("visor")) {
+			return Species.Part.VISOR;
+		}
 		return switch (groupId) {
 			case "horns" -> Species.Part.HORNS;
 			case "ears" -> Species.Part.EARS;
 			case "snout" -> Species.Part.SNOUT;
 			case "wing_left", "wing_right" -> Species.Part.WINGS;
+			case "ear_left", "ear_right" -> Species.Part.VISOR;
 			default -> null;
 		};
 	}
@@ -151,12 +156,15 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 			sweep = wing[1];
 		}
 		double[][] tail = TailPhysics.angles(state.id, speciesId, state, extras);
+		String visorFace = extras.angry() ? "visor_face_angry" : "visor_face_normal";
 
 		for (Map.Entry<String, ModelPart> e : groups.entrySet()) {
 			String id = e.getKey();
 			ModelPart part = e.getValue();
 			Species.Part sp = partOf(id);
-			boolean visible = sp != null && speciesId.equals(data.species()) && species.hasPart(sp) && data.hasPart(sp);
+			boolean expressionMatches = !id.startsWith("visor_face_") || id.equals(visorFace);
+			boolean visible = sp != null && speciesId.equals(data.species()) && species.hasPart(sp)
+					&& data.hasPart(sp) && expressionMatches;
 			part.visible = visible;
 			if (!visible) {
 				continue;
@@ -196,6 +204,11 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 			} else if (hasEars && "ears".equals(id)) {
 				// subtle idle twitch + ears pinned back slightly while sneaking
 				part.zRot = (float) Math.sin(age * 0.16) * 0.035F + (state.isCrouching ? 0.06F : 0.0F);
+			} else if ("ear_left".equals(id)) {
+				// protogen: each ear twitches on its own phase and pins back while sneaking
+				part.zRot = (float) Math.sin(age * 0.15 + 0.4) * 0.035F + (state.isCrouching ? 0.05F : 0.0F);
+			} else if ("ear_right".equals(id)) {
+				part.zRot = -(float) Math.sin(age * 0.17 + 1.7) * 0.035F - (state.isCrouching ? 0.05F : 0.0F);
 			}
 		}
 	}

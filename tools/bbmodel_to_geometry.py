@@ -2,7 +2,7 @@
 """Convert Blockbench .bbmodel files (bedrock format) into Tailbound geometry JSON.
 
 Usage: python3 tools/bbmodel_to_geometry.py [species ...]
-With no arguments every configured species (dragon, fox) is converted.
+With no arguments every configured species (dragon, fox, protogen) is converted.
 
 Blockbench space: +Y up, model faces -Z, absolute coordinates, feet at y=0.
 Tailbound/vanilla ModelPart space: +Y down, model faces -Z, cube coords are
@@ -79,6 +79,35 @@ SPECIES = {
             "cream": "cream",
             "tip": "tip",
             "dark": "dark",
+        },
+    ),
+    "protogen": species_config(
+        "protogen",
+        bones={
+            "head": (0, 24, 0),
+            "body": (0, 24, 0),
+            "tail_1": (0, 14.5, 2.0),
+            "tail_2": (0, 13.0, 7.2),
+            "tail_3": (0, 11.8, 12.6),
+            "tail_4": (0, 10.8, 17.6),
+        },
+        attach={
+            "visor": "head",
+            "ear_left": "head",
+            "ear_right": "head",
+            "visor_face_normal": "head",
+            "visor_face_angry": "head",
+            "tail_1": "body",
+            "tail_2": "tail_1",
+            "tail_3": "tail_2",
+            "tail_4": "tail_3",
+        },
+        materials={
+            "fur": "fur",
+            "light": "light",
+            "plate": "plate",
+            "screen": "screen",
+            "glow": "glow",
         },
     ),
 }

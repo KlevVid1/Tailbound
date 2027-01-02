@@ -140,10 +140,34 @@ public class FurScreen extends Screen {
 		return Math.min(154, Math.max(l.compact ? 104 : 122, (int) (l.paintW * 0.24)));
 	}
 
-	private static int[] paintTab(Layout l, int index) {
-		int step = l.compact ? 19 : 21;
+	private static int paintTabStep(Layout l, int count) {
+		if (count <= 3) {
+			return l.compact ? 19 : 21;
+		}
+		// Four slots (protogen) need a tighter column to fit the compact paint panel.
+		return l.compact ? 14 : 18;
+	}
+
+	private static int paintTabHeight(Layout l, int count) {
+		if (count <= 3) {
+			return l.compact ? 17 : 19;
+		}
+		return l.compact ? 13 : 16;
+	}
+
+	private static int[] paintTab(Layout l, int index, int count) {
 		int top = l.paintTop + (l.compact ? 18 : 20);
-		return new int[]{l.paintX + 8, top + index * step, paintTabWidth(l), l.compact ? 17 : 19};
+		return new int[]{l.paintX + 8, top + index * paintTabStep(l, count), paintTabWidth(l),
+				paintTabHeight(l, count)};
+	}
+
+	private static int slotColor(PlayerFurData data, Species.ColorSlot slot) {
+		return switch (slot) {
+			case PRIMARY -> data.primary();
+			case SECONDARY -> data.secondary();
+			case ACCENT -> data.accent();
+			case GLOW -> data.glow();
+		};
 	}
 
 	private static int cellSize(Layout l) {
@@ -223,6 +247,13 @@ public class FurScreen extends Screen {
 				case EARS -> new float[]{ox, -12.5F + oy, 0.5F + oz};
 				case SNOUT -> new float[]{ox, -3.6F + oy, -5.4F + oz};
 				case TAIL -> new float[]{ox, 15.0F + oy, 11.0F + oz};
+				default -> new float[]{ox, 2.0F + oy, 3.0F + oz};
+			};
+		}
+		if (species == Species.PROTOGEN) {
+			return switch (part) {
+				case VISOR -> new float[]{ox, -5.0F + oy, -4.0F + oz};
+				case TAIL -> new float[]{ox, 15.5F + oy, 12.0F + oz};
 				default -> new float[]{ox, 2.0F + oy, 3.0F + oz};
 			};
 		}
@@ -443,16 +474,17 @@ public class FurScreen extends Screen {
 
 		// 3) paint tabs + palette
 		if (button == 1 && actual.furry()) {
-			Species.ColorSlot[] slots = Species.ColorSlot.values();
-			for (int i = 0; i < slots.length; i++) {
-				if (in(mx, my, paintTab(l, i))) {
+			List<Species.ColorSlot> slots = actual.colorSlots();
+			for (int i = 0; i < slots.size(); i++) {
+				if (in(mx, my, paintTab(l, i, slots.size()))) {
 					activeSlot = i;
 					return true;
 				}
 			}
+			int active = Math.min(activeSlot, slots.size() - 1);
 			for (int i = 0; i < Species.PALETTE.length; i++) {
 				if (in(mx, my, paletteCell(l, i))) {
-					draft = draft.withColor(slots[activeSlot], Species.PALETTE[i]);
+					draft = draft.withColor(slots.get(active), Species.PALETTE[i]);
 					send();
 					return true;
 				}
@@ -893,6 +925,7 @@ public class FurScreen extends Screen {
 		return switch (species) {
 			case DRAGON -> good ? 3 : 3;
 			case FOX -> good ? 3 : 2;
+			case PROTOGEN -> good ? 4 : 3;
 			case HUMAN -> good ? 2 : 2;
 			default -> 0;
 		};
@@ -917,32 +950,25 @@ public class FurScreen extends Screen {
 			return;
 		}
 
-		Species.ColorSlot[] slots = Species.ColorSlot.values();
-		for (int i = 0; i < slots.length; i++) {
-			Species.ColorSlot slot = slots[i];
-			int[] r = paintTab(l, i);
-			boolean active = activeSlot == i;
+		List<Species.ColorSlot> slots = species.colorSlots();
+		int active = Math.min(activeSlot, slots.size() - 1);
+		for (int i = 0; i < slots.size(); i++) {
+			Species.ColorSlot slot = slots.get(i);
+			int[] r = paintTab(l, i, slots.size());
+			boolean selectedTab = active == i;
 			boolean hover = in(mx, my, r);
-			g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], active ? PANEL_SELECTED : (hover ? PANEL_HOVER : 0xFF160F22));
-			outline(g, r[0], r[1], r[0] + r[2], r[1] + r[3], active ? ACCENT : BORDER);
-			int current = switch (slot) {
-				case PRIMARY -> draft.primary();
-				case SECONDARY -> draft.secondary();
-				case ACCENT -> draft.accent();
-			};
+			g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], selectedTab ? PANEL_SELECTED : (hover ? PANEL_HOVER : 0xFF160F22));
+			outline(g, r[0], r[1], r[0] + r[2], r[1] + r[3], selectedTab ? ACCENT : BORDER);
+			int current = slotColor(draft, slot);
 			int sw = r[1] + (r[3] - 11) / 2;
 			g.fill(r[0] + 5, sw, r[0] + 16, sw + 11, current | 0xFF000000);
 			outline(g, r[0] + 5, sw, r[0] + 16, sw + 11, 0xFF000000);
 			textClipped(g, Component.translatable("tailbound.color." + species.id() + "." + slot.id()),
-					r[0] + 21, r[1] + (r[3] - 8) / 2, r[2] - 26, active ? TEXT : MUTED);
+					r[0] + 21, r[1] + (r[3] - 8) / 2, r[2] - 26, selectedTab ? TEXT : MUTED);
 		}
 
 		int cols = paletteCols(l);
-		int selected = switch (slots[activeSlot]) {
-			case PRIMARY -> draft.primary();
-			case SECONDARY -> draft.secondary();
-			case ACCENT -> draft.accent();
-		};
+		int selected = slotColor(draft, slots.get(active));
 		for (int i = 0; i < Species.PALETTE.length; i++) {
 			int[] r = paletteCell(l, i);
 			int rgb = Species.PALETTE[i];

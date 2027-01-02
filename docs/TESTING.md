@@ -1,10 +1,10 @@
-# Tailbound 0.2.0 — Manual Testing Checklist
+# Tailbound 0.3.0 — Manual Testing Checklist
 
-Test in a **separate copy of the 26.3 instance** with `tailbound-0.2.0.jar` and Fabric API `0.170.0+26.3`. Other mods can stay enabled to check compatibility.
+Test in a **separate copy of the 26.3 instance** with `tailbound-0.3.0.jar` and Fabric API `0.170.0+26.3`. Other mods can stay enabled to check compatibility.
 
 ## 1. Launch
 
-- [ ] The game starts, Tailbound 0.2.0 appears in the mod list, and the log contains `Tailbound loaded: dragon first, humans beware of the bite.`
+- [ ] The game starts, Tailbound 0.3.0 appears in the mod list, and the log contains `Tailbound loaded: dragon first, humans beware of the bite.`
 - [ ] The controls menu has a Tailbound category with bindings for `K` (menu) and `G` (interaction).
 
 ## 2. Species and appearance
@@ -16,7 +16,7 @@ Test in a **separate copy of the 26.3 instance** with `tailbound-0.2.0.jar` and 
 - [ ] Open `K` again: locked species cards are unavailable and the current species is marked as locked. `Esc` now closes the screen.
 - [ ] `/tailbound set <other species>` is rejected and the species does not change.
 - [ ] In LAN, a second player gets their own selection screen and their choice does not affect yours.
-- [ ] Species accessories render over the player model without hiding the vanilla skin or skin layers.
+- [ ] Species accessories render over the player model; the dragon and fox leave the vanilla skin and skin layers visible, while the protogen's full-head visor covers the head and hair layers but not the body.
 - [ ] The Tailbound screen shows species cards, live preview, part chips, description/trait panel, paint slots, and the 24-color palette.
 - [ ] **Preview rotation:** LMB + drag rotates horizontally and tilts vertically; the mouse wheel changes zoom.
 - [ ] **Move tool:** select each part and drag each axis arrow; the part moves only along that axis and the x/y/z hint updates.

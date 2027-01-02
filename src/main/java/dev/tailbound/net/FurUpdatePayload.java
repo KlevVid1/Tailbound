@@ -19,10 +19,11 @@ public record FurUpdatePayload(PlayerFurData data) implements CustomPacketPayloa
 			ByteBufCodecs.VAR_INT, p -> p.data().primary(),
 			ByteBufCodecs.VAR_INT, p -> p.data().secondary(),
 			ByteBufCodecs.VAR_INT, p -> p.data().accent(),
+			ByteBufCodecs.VAR_INT, p -> p.data().glow(),
 			PartOffsets.STREAM_CODEC, p -> p.data().offsets(),
 			PartScales.STREAM_CODEC, p -> p.data().scales(),
-			(species, parts, primary, secondary, accent, offsets, scales) ->
-					new FurUpdatePayload(new PlayerFurData(species, parts, primary, secondary, accent, offsets, scales))
+			(species, parts, primary, secondary, accent, glow, offsets, scales) ->
+					new FurUpdatePayload(new PlayerFurData(species, parts, primary, secondary, accent, glow, offsets, scales))
 	);
 
 	@Override

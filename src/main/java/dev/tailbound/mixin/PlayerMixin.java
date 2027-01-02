@@ -29,4 +29,15 @@ public abstract class PlayerMixin {
 		}
 		return amount;
 	}
+
+	/** Protogen metabolism: hunger drains 15% slower (food also restores less, see FoodPropertiesMixin). */
+	@ModifyVariable(method = "causeFoodExhaustion(F)V", at = @At("HEAD"), argsOnly = true)
+	private float tailbound$protogenExhaustion(float amount) {
+		if (amount > 0.0F && (Object) this instanceof Player player
+				&& Tailbound.config().perksEnabled
+				&& Species.PROTOGEN.id().equals(Tailbound.dataOf(player).species())) {
+			return amount * 0.85F;
+		}
+		return amount;
+	}
 }

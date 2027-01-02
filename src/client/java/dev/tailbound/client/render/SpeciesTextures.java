@@ -21,7 +21,11 @@ public final class SpeciesTextures {
 	public static RenderType renderType(String material, int rgb) {
 		int color = rgb & 0xFFFFFF;
 		String key = material + "_" + String.format("%06x", color);
-		return CACHE.computeIfAbsent(key, k -> RenderTypes.entityCutout(createTexture(key, material, color)));
+		return CACHE.computeIfAbsent(key, k -> {
+			Identifier texture = createTexture(key, material, color);
+			// The visor glow is rendered full-bright so the LEDs stay readable in the dark.
+			return "glow".equals(material) ? RenderTypes.entityTranslucentEmissive(texture) : RenderTypes.entityCutout(texture);
+		});
 	}
 
 	private static Identifier createTexture(String key, String material, int rgb) {
@@ -87,6 +91,34 @@ public final class SpeciesTextures {
 				int cell = (((x / 3) + (y / 3)) & 1) == 0 ? 226 : 218;
 				int stroke = ((x + y) % 6 == 0) ? -6 : 0;
 				yield cell + stroke;
+			}
+			case "light" -> {
+				// light fur: soft tufts with horizontal strokes
+				int cell = (((x / 4) + (y / 4)) & 1) == 0 ? 236 : 231;
+				int stroke = (y % 6 == 0) ? -6 : ((y % 6 == 3) ? 3 : 0);
+				int value = cell + stroke;
+				if (x % 4 == 3) {
+					value -= 4;
+				}
+				yield value;
+			}
+			case "plate" -> {
+				// brushed metal panels: seams every 8 px and fine vertical brushing
+				int seam = (y % 8 == 0) ? -16 : ((x % 16 == 0) ? -10 : 0);
+				int brushed = ((x + y * 3) % 5 == 0) ? 5 : 0;
+				yield 228 + seam + brushed;
+			}
+			case "screen" -> {
+				// dark glossy visor glass with faint scanlines and a pixel grid
+				int scan = (y % 2 == 0) ? -10 : 0;
+				int grid = (x % 8 == 0) ? -6 : 0;
+				yield 248 + scan + grid;
+			}
+			case "glow" -> {
+				// LED matrix: bright cells separated by a slightly darker grid
+				int grid = (x % 4 == 0 || y % 4 == 0) ? -22 : 0;
+				int core = (x % 4 == 2 && y % 4 == 2) ? 6 : 0;
+				yield Math.min(255, 250 + grid + core);
 			}
 			case "dark" -> 196 + (((x + y) % 5 == 0) ? 8 : 0) - ((y % 16 == 0) ? 10 : 0);
 			default -> {

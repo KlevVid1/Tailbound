@@ -19,12 +19,15 @@ import java.util.Map;
  * Renders species accessories through the vanilla render-state pipeline:
  * one EntityModel per material passed to SubmitNodeCollector#submitModel.
  * Each species has its own geometry and material set (dragon: scale/horn/membrane/dark,
- * fox: fur/cream/tip/dark).
+ * fox: fur/cream/tip/dark, protogen: fur/light/plate/screen/glow).
  */
 public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+	private static final int SCREEN_COLOR = 0x12151E;
+
 	private static final Map<String, List<String>> MATERIALS = Map.of(
 			Species.DRAGON.id(), List.of("scale", "horn", "membrane", "dark"),
-			Species.FOX.id(), List.of("fur", "cream", "tip", "dark")
+			Species.FOX.id(), List.of("fur", "cream", "tip", "dark"),
+			Species.PROTOGEN.id(), List.of("fur", "light", "plate", "screen", "glow")
 	);
 
 	/** Species id -> material -> model. */
@@ -79,6 +82,16 @@ public class SpeciesPartsLayer extends RenderLayer<AvatarRenderState, PlayerMode
 				case "cream" -> data.secondary();
 				case "tip" -> data.accent();
 				case "dark" -> derivedDark(data.primary());
+				default -> data.primary();
+			};
+		}
+		if (Species.PROTOGEN.id().equals(speciesId)) {
+			return switch (material) {
+				case "fur" -> data.primary();
+				case "light" -> data.secondary();
+				case "plate" -> data.accent();
+				case "glow" -> data.glow();
+				case "screen" -> SCREEN_COLOR;
 				default -> data.primary();
 			};
 		}

@@ -9,21 +9,22 @@ import net.minecraft.network.codec.StreamCodec;
 /**
  * Per-part translation offsets in model pixels (1/16 block), stored packed:
  * 6 bits per axis (x, y, z) for each part
- * (horns, snout, tail, wings, ears). Vanilla ModelPart axes: +x left, +y down, +z back.
- * The {@code ears} field is optional in saved data so older worlds load with a zero offset.
+ * (horns, snout, tail, wings, ears, visor). Vanilla ModelPart axes: +x left, +y down, +z back.
+ * The {@code ears} and {@code visor} fields are optional in saved data so older worlds load with a zero offset.
  */
-public record PartOffsets(int horns, int snout, int tail, int wings, int ears) {
+public record PartOffsets(int horns, int snout, int tail, int wings, int ears, int visor) {
 	public static final int LIMIT = 20;
 	/** Each axis is packed as (value + 32), so zero offset is NOT the raw integer 0. */
 	private static final int ZERO_PACKED = pack(0, 0, 0);
-	public static final PartOffsets ZERO = new PartOffsets(ZERO_PACKED, ZERO_PACKED, ZERO_PACKED, ZERO_PACKED, ZERO_PACKED);
+	public static final PartOffsets ZERO = new PartOffsets(ZERO_PACKED, ZERO_PACKED, ZERO_PACKED, ZERO_PACKED, ZERO_PACKED, ZERO_PACKED);
 
 	public static final Codec<PartOffsets> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.INT.fieldOf("horns").forGetter(PartOffsets::horns),
 			Codec.INT.fieldOf("snout").forGetter(PartOffsets::snout),
 			Codec.INT.fieldOf("tail").forGetter(PartOffsets::tail),
 			Codec.INT.fieldOf("wings").forGetter(PartOffsets::wings),
-			Codec.INT.optionalFieldOf("ears", ZERO_PACKED).forGetter(PartOffsets::ears)
+			Codec.INT.optionalFieldOf("ears", ZERO_PACKED).forGetter(PartOffsets::ears),
+			Codec.INT.optionalFieldOf("visor", ZERO_PACKED).forGetter(PartOffsets::visor)
 	).apply(instance, PartOffsets::new));
 
 	public static final StreamCodec<ByteBuf, PartOffsets> STREAM_CODEC = StreamCodec.composite(
@@ -32,6 +33,7 @@ public record PartOffsets(int horns, int snout, int tail, int wings, int ears) {
 			ByteBufCodecs.VAR_INT, PartOffsets::tail,
 			ByteBufCodecs.VAR_INT, PartOffsets::wings,
 			ByteBufCodecs.VAR_INT, PartOffsets::ears,
+			ByteBufCodecs.VAR_INT, PartOffsets::visor,
 			PartOffsets::new
 	);
 
@@ -51,7 +53,8 @@ public record PartOffsets(int horns, int snout, int tail, int wings, int ears) {
 			case 1 -> snout;
 			case 2 -> tail;
 			case 3 -> wings;
-			default -> ears;
+			case 4 -> ears;
+			default -> visor;
 		};
 	}
 
@@ -88,11 +91,12 @@ public record PartOffsets(int horns, int snout, int tail, int wings, int ears) {
 
 	private PartOffsets withPacked(int partIndex, int packed) {
 		return switch (partIndex) {
-			case 0 -> new PartOffsets(packed, snout, tail, wings, ears);
-			case 1 -> new PartOffsets(horns, packed, tail, wings, ears);
-			case 2 -> new PartOffsets(horns, snout, packed, wings, ears);
-			case 3 -> new PartOffsets(horns, snout, tail, packed, ears);
-			default -> new PartOffsets(horns, snout, tail, wings, packed);
+			case 0 -> new PartOffsets(packed, snout, tail, wings, ears, visor);
+			case 1 -> new PartOffsets(horns, packed, tail, wings, ears, visor);
+			case 2 -> new PartOffsets(horns, snout, packed, wings, ears, visor);
+			case 3 -> new PartOffsets(horns, snout, tail, packed, ears, visor);
+			case 4 -> new PartOffsets(horns, snout, tail, wings, packed, visor);
+			default -> new PartOffsets(horns, snout, tail, wings, ears, packed);
 		};
 	}
 
@@ -103,6 +107,7 @@ public record PartOffsets(int horns, int snout, int tail, int wings, int ears) {
 		int t = pack(clamp(axis(tail, 0)), clamp(axis(tail, 1)), clamp(axis(tail, 2)));
 		int w = pack(clamp(axis(wings, 0)), clamp(axis(wings, 1)), clamp(axis(wings, 2)));
 		int e = pack(clamp(axis(ears, 0)), clamp(axis(ears, 1)), clamp(axis(ears, 2)));
-		return new PartOffsets(h, s, t, w, e);
+		int v = pack(clamp(axis(visor, 0)), clamp(axis(visor, 1)), clamp(axis(visor, 2)));
+		return new PartOffsets(h, s, t, w, e, v);
 	}
 }

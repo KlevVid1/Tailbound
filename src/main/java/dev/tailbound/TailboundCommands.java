@@ -114,12 +114,14 @@ public final class TailboundCommands {
 							ServerPlayer player = ctx.getSource().getPlayerOrException();
 							PlayerFurData data = Tailbound.dataOf(player);
 							Species species = Species.byId(data.species());
+							String extra = species == Species.PROTOGEN
+									? ", " + String.format("#%06X", data.glow()) : "";
 							ctx.getSource().sendSuccess(() -> Component.translatable("command.tailbound.info",
 									Component.translatable("tailbound.species." + species.id()),
 									partsString(data),
 									String.format("#%06X", data.primary()),
 									String.format("#%06X", data.secondary()),
-									String.format("#%06X", data.accent())), false);
+									String.format("#%06X", data.accent()) + extra), false);
 							return 1;
 						}))
 				.then(Commands.literal("reload")
