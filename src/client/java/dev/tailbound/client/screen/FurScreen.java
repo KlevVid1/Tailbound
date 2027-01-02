@@ -144,7 +144,7 @@ public class FurScreen extends Screen {
 		if (count <= 3) {
 			return l.compact ? 19 : 21;
 		}
-		// Four slots (protogen) need a tighter column to fit the compact paint panel.
+		// Four slots would need a tighter column to fit the compact paint panel.
 		return l.compact ? 14 : 18;
 	}
 
@@ -247,13 +247,6 @@ public class FurScreen extends Screen {
 				case EARS -> new float[]{ox, -12.5F + oy, 0.5F + oz};
 				case SNOUT -> new float[]{ox, -3.6F + oy, -5.4F + oz};
 				case TAIL -> new float[]{ox, 15.0F + oy, 11.0F + oz};
-				default -> new float[]{ox, 2.0F + oy, 3.0F + oz};
-			};
-		}
-		if (species == Species.PROTOGEN) {
-			return switch (part) {
-				case VISOR -> new float[]{ox, -4.8F + oy, -5.5F + oz};
-				case TAIL -> new float[]{ox, 15.5F + oy, 12.0F + oz};
 				default -> new float[]{ox, 2.0F + oy, 3.0F + oz};
 			};
 		}
@@ -925,7 +918,6 @@ public class FurScreen extends Screen {
 		return switch (species) {
 			case DRAGON -> good ? 3 : 3;
 			case FOX -> good ? 3 : 2;
-			case PROTOGEN -> good ? 4 : 3;
 			case HUMAN -> good ? 2 : 2;
 			default -> 0;
 		};

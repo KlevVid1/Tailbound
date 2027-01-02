@@ -10,8 +10,8 @@ import net.minecraft.network.codec.StreamCodec;
  * Per-player Tailbound appearance data. {@code parts} is a bit mask of enabled
  * accessory groups (see {@link Species.Part}); colors are 0xRRGGBB; offsets and
  * scales store the per-part transforms chosen in the preview editor.
- * {@code glow} is the optional fourth color used by the protogen (older saves
- * default to white, which the other species never render).
+ * {@code glow} is an optional legacy fourth color kept for save compatibility
+ * (older saves default to white; no current species renders it).
  */
 public record PlayerFurData(String species, int parts, int primary, int secondary, int accent, int glow,
                             PartOffsets offsets, PartScales scales) {

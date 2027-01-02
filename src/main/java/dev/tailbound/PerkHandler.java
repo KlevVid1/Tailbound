@@ -26,18 +26,13 @@ public final class PerkHandler {
 	private static final Identifier FOX_HEALTH = Tailbound.id("fox_health");
 	private static final Identifier FOX_SAFE_FALL = Tailbound.id("fox_safe_fall");
 	private static final Identifier FOX_FALL_DAMAGE = Tailbound.id("fox_fall_damage");
-	private static final Identifier PROTOGEN_ARMOR = Tailbound.id("protogen_armor");
-	private static final Identifier PROTOGEN_SPEED = Tailbound.id("protogen_speed");
-	private static final Identifier PROTOGEN_REACH_ENTITY = Tailbound.id("protogen_reach_entity");
-	private static final Identifier PROTOGEN_REACH_BLOCK = Tailbound.id("protogen_reach_block");
-	private static final Identifier PROTOGEN_WET_EXTRA = Tailbound.id("protogen_wet_extra");
 	private static final Identifier WET_FUR = Tailbound.id("wet_fur");
 
 	/** Ticks of remaining wetness per player (so the slowdown lingers after leaving water/rain). */
 	private static final Map<UUID, Integer> WET_TICKS = new HashMap<>();
 	private static final int WET_DURATION = 100;
 
-	/** Players currently carrying our own infinite night-vision effect (fox/protogen, for clean removal). */
+	/** Players currently carrying our own infinite night-vision effect (fox, for clean removal). */
 	private static final Set<UUID> NIGHT_VISION_PLAYERS = new HashSet<>();
 
 	private PerkHandler() {
@@ -56,7 +51,6 @@ public final class PerkHandler {
 
 		boolean dragon = cfg.perksEnabled && species == Species.DRAGON;
 		boolean fox = cfg.perksEnabled && species == Species.FOX;
-		boolean protogen = cfg.perksEnabled && species == Species.PROTOGEN;
 
 		// Dragon: heavy, sturdy and slow; wings and fire resistance live below.
 		updateModifier(player, Attributes.MOVEMENT_SPEED, DRAGON_SPEED, dragon,
@@ -76,21 +70,7 @@ public final class PerkHandler {
 		if (fox && player.getHealth() > player.getMaxHealth()) {
 			player.setHealth(player.getMaxHealth());
 		}
-		// Protogen: cybernetic plating, nanite repair and visor HUD.
-		updateModifier(player, Attributes.ARMOR, PROTOGEN_ARMOR, protogen,
-				3.0, AttributeModifier.Operation.ADD_VALUE);
-		updateModifier(player, Attributes.MOVEMENT_SPEED, PROTOGEN_SPEED, protogen,
-				-0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		updateModifier(player, Attributes.ENTITY_INTERACTION_RANGE, PROTOGEN_REACH_ENTITY, protogen,
-				0.5, AttributeModifier.Operation.ADD_VALUE);
-		updateModifier(player, Attributes.BLOCK_INTERACTION_RANGE, PROTOGEN_REACH_BLOCK, protogen,
-				0.5, AttributeModifier.Operation.ADD_VALUE);
-		if (protogen && player.tickCount % 80 == 0 && player.getFoodData().getFoodLevel() >= 14
-				&& player.getHealth() < player.getMaxHealth()) {
-			// Nanites: half a heart every 4 seconds while not too hungry.
-			player.heal(1.0F);
-		}
-		applyNightVision(player, fox || protogen);
+		applyNightVision(player, fox);
 
 		if (dragon) {
 			// Wings: slow falling while airborne (not while gliding with an elytra, not in vehicles).
@@ -119,13 +99,10 @@ public final class PerkHandler {
 		}
 		updateModifier(player, Attributes.MOVEMENT_SPEED, WET_FUR, wet > 0 && furry && cfg.wetFurEnabled,
 				-0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		// Protogen electronics also dislike water: another -10% while wet (total -20%).
-		updateModifier(player, Attributes.MOVEMENT_SPEED, PROTOGEN_WET_EXTRA, wet > 0 && protogen && cfg.wetFurEnabled,
-				-0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	}
 
 	/**
-	 * Racial night vision (fox, protogen): one infinite, ambient, hidden effect instead of a short
+	 * Racial night vision (fox): one infinite, ambient, hidden effect instead of a short
 	 * effect refreshed every tick. Reapplying a 10-tick effect each tick caused visible flicker.
 	 * The effect is only added/removed on state changes, so no per-tick packets are sent.
 	 */

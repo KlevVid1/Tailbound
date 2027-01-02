@@ -2,15 +2,13 @@ package dev.tailbound;
 
 import java.util.List;
 
-/** Species registry. Dragon, fox and protogen are playable furry species; human is the default. */
+/** Species registry. Dragon and fox are playable furry species; human is the default. */
 public enum Species {
 	UNCHOSEN("none", false, false, 0, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF),
 	HUMAN("human", false, false, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF),
 	DRAGON("dragon", true, true, 0b1111, 0x8A3B5C, 0xD9C08B, 0xE0662B, 0xFFFFFF),
 	FOX("fox", true, true, Part.EARS.bit() | Part.SNOUT.bit() | Part.TAIL.bit(),
-			0xD96A2B, 0xF2E3C6, 0x3A2418, 0xFFFFFF),
-	PROTOGEN("protogen", true, false, Part.VISOR.bit() | Part.TAIL.bit(),
-			0x3F6FB5, 0xDCE9F7, 0x2A2E3A, 0x38D6FF);
+			0xD96A2B, 0xF2E3C6, 0x3A2418, 0xFFFFFF);
 
 	public enum Part {
 		HORNS("horns", 1),
@@ -72,10 +70,9 @@ public enum Species {
 		}
 	}
 
-	/** Color slots used by a species: three for the old species, four for the protogen. */
+	/** Color slots used by the species (three each). */
 	public List<ColorSlot> colorSlots() {
-		return this == PROTOGEN ? List.of(ColorSlot.PRIMARY, ColorSlot.SECONDARY, ColorSlot.ACCENT, ColorSlot.GLOW)
-				: List.of(ColorSlot.PRIMARY, ColorSlot.SECONDARY, ColorSlot.ACCENT);
+		return List.of(ColorSlot.PRIMARY, ColorSlot.SECONDARY, ColorSlot.ACCENT);
 	}
 
 	/** Preset palettes cycled by the GUI (primary, secondary, accent). */
@@ -162,14 +159,13 @@ public enum Species {
 		return switch (this) {
 			case DRAGON -> List.of(Part.HORNS, Part.SNOUT, Part.TAIL, Part.WINGS);
 			case FOX -> List.of(Part.EARS, Part.SNOUT, Part.TAIL);
-			case PROTOGEN -> List.of(Part.VISOR, Part.TAIL);
 			default -> List.of();
 		};
 	}
 
 	/** Species shown as cards on the selection screen, in display order. */
 	public static Species[] selectable() {
-		return new Species[]{DRAGON, FOX, PROTOGEN, HUMAN};
+		return new Species[]{DRAGON, FOX, HUMAN};
 	}
 
 	public static Species byIdOrNull(String id) {

@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Client-side pseudo-physics for a 4-segment tail (dragon, fox and protogen).
+ * Client-side pseudo-physics for a 4-segment tail (dragon and fox).
  *
  * Each joint is a damped spring driven by the player's local velocity (forward /
  * sideways / vertical), body rotation speed and a travelling wave. Stiffness
@@ -32,14 +32,6 @@ public final class TailPhysics {
 			new double[]{1.0, 0.75, 0.75, 0.80},
 			0.85);
 
-	// Heavier, fluffier tail: slower springs, well damped, small joint angles so
-	// the imported segments stay joined at the pivots.
-	private static final Params PROTOGEN = new Params(
-			new double[]{22.0, 17.0, 13.0, 9.0},
-			0.34,
-			new double[]{1.0, 0.72, 0.72, 0.78},
-			0.38);
-
 	private static final Map<String, State> STATES = new HashMap<>();
 
 	private TailPhysics() {
@@ -58,10 +50,7 @@ public final class TailPhysics {
 	}
 
 	private static Params params(String speciesId) {
-		if ("fox".equals(speciesId)) {
-			return FOX;
-		}
-		return "protogen".equals(speciesId) ? PROTOGEN : DRAGON;
+		return "fox".equals(speciesId) ? FOX : DRAGON;
 	}
 
 	/** Returns {yaw[4], pitch[4]} in radians for the joints tail_1..tail_4. */

@@ -19,8 +19,7 @@ import java.util.Map;
 
 /**
  * One species accessory model for a single material (e.g. scale / horn / membrane
- * for the dragon, fur / cream / tip for the fox, fur / light / plate / screen / glow
- * for the protogen). Rendered through the same
+ * for the dragon, fur / cream / tip for the fox). Rendered through the same
  * render-state pipeline as vanilla layers (CapeLayer / Deadmau5EarsLayer):
  * SubmitNodeCollector#submitModel calls setupAnim, which copies the head/body
  * pose from the parent PlayerModel and animates wings, ears and the 4-joint
@@ -214,11 +213,6 @@ public class SpeciesAccessoryModel extends EntityModel<AvatarRenderState> {
 			} else if (hasEars && "ears".equals(id)) {
 				// subtle idle twitch + ears pinned back slightly while sneaking
 				part.zRot = base[2] + (float) Math.sin(age * 0.16) * 0.035F + (state.isCrouching ? 0.06F : 0.0F);
-			} else if ("ear_left".equals(id)) {
-				// protogen: each ear twitches on its own phase and pins back while sneaking
-				part.zRot = base[2] + (float) Math.sin(age * 0.15 + 0.4) * 0.035F + (state.isCrouching ? 0.05F : 0.0F);
-			} else if ("ear_right".equals(id)) {
-				part.zRot = base[2] - (float) Math.sin(age * 0.17 + 1.7) * 0.035F - (state.isCrouching ? 0.05F : 0.0F);
 			}
 		}
 	}

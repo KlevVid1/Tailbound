@@ -114,8 +114,7 @@ public final class TailboundCommands {
 							ServerPlayer player = ctx.getSource().getPlayerOrException();
 							PlayerFurData data = Tailbound.dataOf(player);
 							Species species = Species.byId(data.species());
-							String extra = species == Species.PROTOGEN
-									? ", " + String.format("#%06X", data.glow()) : "";
+							String extra = "";
 							ctx.getSource().sendSuccess(() -> Component.translatable("command.tailbound.info",
 									Component.translatable("tailbound.species." + species.id()),
 									partsString(data),
