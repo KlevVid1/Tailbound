@@ -73,7 +73,7 @@ export JAVA_HOME=/usr/lib/jvm/java-25-openjdk
 ./gradlew runServer      # launch the development server (create run/eula.txt with eula=true)
 ```
 
-The model sources are `model/dragon.bbmodel`, `model/fox.bbmodel`, and `model/protogen.bbmodel` (Blockbench projects; the protogen's pyramidal visor panels were modeled in Blender — see `model/protogen_visor.blend` — and exported into the Blockbench project as rotated panel groups), converted by `tools/bbmodel_to_geometry.py` into the files under `src/client/resources/assets/tailbound/geometry/`.
+The model sources are `model/dragon.bbmodel` and `model/fox.bbmodel` (Blockbench projects), converted by `tools/bbmodel_to_geometry.py` into the files under `src/client/resources/assets/tailbound/geometry/`. The protogen head and tail are triangle meshes fitted from a glTF model (`geometry/protogen_mesh.json`) rendered with zone-tinted atlas textures under `assets/tailbound/textures/`.
 
 ## Project structure
 
