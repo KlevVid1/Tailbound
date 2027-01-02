@@ -72,7 +72,7 @@ public final class ProtogenTextures {
 		int color = rgb & 0xFFFFFF;
 		boolean visor = zone == Zone.FACE || zone == Zone.SIDES;
 		String key = visor ? (overlay ? "visor_lights_" + String.format("%06x", color) : "visor_base")
-				: zone.name() + "_" + String.format("%06x", color);
+				: zone.name().toLowerCase() + "_" + String.format("%06x", color);
 		return CACHE.computeIfAbsent(key, k -> create(zone, color, overlay, key));
 	}
 
