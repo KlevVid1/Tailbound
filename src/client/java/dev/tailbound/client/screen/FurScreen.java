@@ -252,7 +252,7 @@ public class FurScreen extends Screen {
 		}
 		if (species == Species.PROTOGEN) {
 			return switch (part) {
-				case VISOR -> new float[]{ox, -4.2F + oy, -9.0F + oz};
+				case VISOR -> new float[]{ox, -4.2F + oy, -7.8F + oz};
 				case TAIL -> new float[]{ox, 15.5F + oy, 12.0F + oz};
 				default -> new float[]{ox, 2.0F + oy, 3.0F + oz};
 			};
