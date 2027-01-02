@@ -12,8 +12,11 @@
   - `protogen_visor.png` (128×128) — **весь визор одной текстурой**:
     морда — большая ячейка 64×64 в левом верхнем углу, боковые грани,
     верх, низ и тыл визора — своими ячейками справа и снизу.
-- `protogen_head_fitted.obj` + `.mtl` — та же голова для импорта в
-  Blockbench через Import OBJ (Scale: **16**). Материалы: `atlas` и `visor`.
+- `protogen_head_fitted.obj` + `.mtl` — голова для импорта в Blockbench
+  через Import OBJ (Scale: **16**). Материалы: `atlas` и `visor`; грани
+  визора здесь уже переразложены в ячейки текстуры `protogen_visor.png`
+  (морда + бока), а нарисованная ранее морда перенесена в её левую верхнюю
+  ячейку как есть.
 - `protogen_head_fitted.blend` — та же голова сценой Blender (запасной
   вариант).
 - `protogen_visor.png` / `protogen_visor_angry.png` — текстура визора

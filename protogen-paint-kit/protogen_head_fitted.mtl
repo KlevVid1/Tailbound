@@ -1,6 +1,4 @@
-# Blender 5.3.1 MTL File: 'protogen_head_fitted.blend'
-# www.blender.org
-
+# Protogen head (adapted): atlas for body faces, visor texture for визор
 newmtl atlas
 Ns 22.499992
 Ka 1.000000 1.000000 1.000000
@@ -9,7 +7,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd protogen_atlas.png
+map_Kd atlas.png
 
 newmtl visor
 Ns 22.499992
